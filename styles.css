@@ -76,12 +76,12 @@ details[open] summary::after { content: "–"; }
 .spacer { flex: 1; }
 #print {
   display: flex; align-items: center; gap: 12px; text-align: left;
-  font: inherit; color: #fff; background: linear-gradient(135deg, #653d47, #40242d);
-  border: 1px solid #835966; border-radius: 12px; padding: 10px 12px;
+  font: inherit; color: #fff; background: linear-gradient(135deg, #783642, #4a1f2c);
+  border: 1px solid #995361; border-radius: 12px; padding: 10px 12px;
   cursor: pointer; position: sticky; bottom: 0;
   box-shadow: 0 0 0 10px var(--side);
 }
-#print:hover { background: linear-gradient(135deg, #79505a, #52303b); }
+#print:hover { background: linear-gradient(135deg, #914654, #602936); }
 #print:focus-visible { outline: 3px solid #8a7652; outline-offset: 3px; }
 .print-icon {
   display: grid; place-items: center; flex: none; width: 38px; height: 38px;
