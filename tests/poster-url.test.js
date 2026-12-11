@@ -252,6 +252,20 @@ describe('URL-backed poster', () => {
     expect(window.document.getElementById('age').value).toBe('42');
   });
 
+  it('reports an error if the settings URL cannot be updated', () => {
+    const { window } = loadApp('?age=20');
+    const replace = vi.spyOn(window.history, 'replaceState').mockImplementation(() => {
+      throw new Error('URL update blocked');
+    });
+
+    input(window, 'ageNum', '42');
+    expect(window.document.getElementById('urlStatus').textContent)
+      .toBe('This browser could not update the settings URL.');
+    replace.mockRestore();
+    input(window, 'ageNum', '42');
+    expect(window.document.getElementById('urlStatus').textContent).toBe('');
+  });
+
   it('restores controls and rendering when history moves back to an earlier URL', async () => {
     const { window } = loadApp('?age=23&paper=A4&titleText=Earlier');
     const restored = new Promise(resolve => window.addEventListener('popstate', resolve, { once: true }));
@@ -270,23 +284,6 @@ describe('URL-backed poster', () => {
     await forwarded;
     expect(window.document.getElementById('ageNum').value).toBe('71');
     expect(window.document.getElementById('title').textContent).toBe('Later');
-  });
-
-  it('copies the current canonical link and reports success', async () => {
-    const { window } = loadApp('?age=35&zoom=1.5');
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    Object.defineProperty(window.navigator, 'clipboard', {
-      configurable: true,
-      value: { writeText }
-    });
-
-    window.document.getElementById('copyLink').click();
-    await Promise.resolve();
-    await Promise.resolve();
-
-    expect(writeText).toHaveBeenCalledOnce();
-    expect(writeText).toHaveBeenCalledWith(window.location.href);
-    expect(window.document.getElementById('copyStatus').textContent).toBe('Link copied.');
   });
 
   it('renders the same configuration stably after repeated resizes', () => {

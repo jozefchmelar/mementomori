@@ -91,9 +91,9 @@
       if (next !== window.location.pathname + window.location.search + window.location.hash) {
         window.history.replaceState(window.history.state, '', next);
       }
-      $('copyStatus').textContent = '';
+      $('urlStatus').textContent = '';
     } catch (error) {
-      $('copyStatus').textContent = 'This browser could not update the share link.';
+      $('urlStatus').textContent = 'This browser could not update the settings URL.';
     }
   }
 
@@ -554,38 +554,6 @@
     return sprite;
   }
 
-  function copyLink() {
-    var url = window.location.href;
-    var done = function (message) { $('copyStatus').textContent = message; };
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(url).then(function () { done('Link copied.'); }, function () {
-        fallbackCopy(url, done);
-      });
-      return;
-    }
-    fallbackCopy(url, done);
-  }
-
-  function fallbackCopy(text, done) {
-    var area = document.createElement('textarea');
-    area.value = text;
-    area.setAttribute('readonly', '');
-    area.style.position = 'fixed';
-    area.style.opacity = '0';
-    document.body.appendChild(area);
-    area.select();
-    try {
-      if (!document.execCommand('copy')) throw new Error('copy failed');
-      done('Link copied.');
-    } catch (error) {
-      area.focus();
-      area.select();
-      done('Could not copy automatically. Select the URL in your address bar and copy it.');
-    } finally {
-      area.remove();
-    }
-  }
-
   bindControls();
   readUrl();
   replaceUrlFromConfig();
@@ -594,7 +562,6 @@
   $('zoomOut').addEventListener('click', function () { commitFromControl('zoom', C.zoom.value - C.zoom.step); });
   $('zoomIn').addEventListener('click', function () { commitFromControl('zoom', C.zoom.value + C.zoom.step); });
   $('zoomFit').addEventListener('click', function () { commitFromControl('zoom', C.zoom.default); });
-  $('copyLink').addEventListener('click', copyLink);
   box.parentElement.addEventListener('scroll', scheduleGridSnap, { passive: true });
   window.addEventListener('scroll', scheduleGridSnap, { passive: true });
   if (window.ResizeObserver) {
