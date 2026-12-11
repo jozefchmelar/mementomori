@@ -7,132 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
-<style>
-:root {
-  --ink: #0d0d0f;
-  --muted: #6e6e73;
-  --line: #e5e5ea;
-  --side: #f9f9fb;
-  --backdrop: #f2f2f7;
-  --ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-  --f-cinzel: "Cinzel", "Trajan Pro", "Times New Roman", serif;
-  --f-cormorant: "Cormorant Garamond", Garamond, "Times New Roman", serif;
-  --f-playfair: "Playfair Display", Georgia, "Times New Roman", serif;
-  --f-inter: "Inter", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
-}
-* { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; }
-body {
-  display: flex;
-  font: 13px/1.45 var(--ui);
-  color: var(--ink);
-  background: var(--backdrop);
-  -webkit-font-smoothing: antialiased;
-}
-
-/* Sidebar */
-aside {
-  flex: 0 0 290px;
-  width: 290px;
-  height: 100vh;
-  overflow-y: auto;
-  background: var(--side);
-  border-right: 1px solid var(--line);
-  padding: 28px 22px 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-}
-aside h1 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
-aside h1 span { display: block; margin-top: 2px; font-weight: 400; color: var(--muted); font-size: 12px; }
-.field { display: flex; flex-direction: column; gap: 8px; }
-label, .lbl { font-size: 12px; color: var(--muted); font-weight: 500; display: flex; justify-content: space-between; align-items: baseline; }
-label output { color: var(--ink); font-variant-numeric: tabular-nums; }
-input[type=number], input[type=text], select, textarea {
-  width: 100%;
-  font: inherit;
-  color: var(--ink);
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 8px 10px;
-  outline: none;
-  transition: border-color .15s, box-shadow .15s;
-}
-textarea { resize: vertical; min-height: 84px; line-height: 1.4; }
-input:focus, select:focus, textarea:focus { border-color: #b5b5bd; box-shadow: 0 0 0 3px rgba(0,0,0,.06); }
-.age-row { display: grid; grid-template-columns: 74px 1fr; gap: 12px; align-items: center; }
-input[type=range] { width: 100%; accent-color: #000; margin: 0; }
-.seg { display: grid; grid-template-columns: repeat(3, 1fr); background: #ececf0; border-radius: 9px; padding: 3px; gap: 2px; }
-.seg.two { grid-template-columns: repeat(2, 1fr); }
-.seg.four { grid-template-columns: repeat(3, 1fr); }
-.seg button {
-  font: inherit; font-weight: 500; border: 0; background: transparent; color: var(--muted);
-  padding: 6px 0; border-radius: 7px; cursor: pointer;
-}
-.seg button[aria-pressed=true] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
-.pair { display: grid; grid-template-columns: 1fr 74px; gap: 8px; }
-details { border-top: 1px solid var(--line); padding-top: 14px; }
-summary { cursor: pointer; font-weight: 500; list-style: none; display: flex; justify-content: space-between; align-items: center; }
-summary::-webkit-details-marker { display: none; }
-summary::after { content: "+"; color: var(--muted); font-size: 16px; line-height: 1; }
-details[open] summary::after { content: "–"; }
-.adv { display: flex; flex-direction: column; gap: 18px; padding-top: 18px; }
-.toggle { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--ink); font-weight: 400; cursor: pointer; }
-.toggle input { appearance: none; width: 34px; height: 20px; border-radius: 20px; background: #d1d1d6; position: relative; cursor: pointer; transition: background .15s; margin: 0; }
-.toggle input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: transform .15s; }
-.toggle input:checked { background: #000; }
-.toggle input:checked::after { transform: translateX(14px); }
-.spacer { flex: 1; }
-#print {
-  font: inherit; font-weight: 600; font-size: 14px; color: #fff; background: #000; border: 0;
-  border-radius: 10px; padding: 12px; cursor: pointer; position: sticky; bottom: 0;
-  box-shadow: 0 0 0 10px var(--side);
-}
-#print:hover { background: #222; }
-
-/* Stage */
-main { flex: 1; min-width: 0; height: 100vh; overflow: auto; display: grid; place-items: center; padding: 36px; }
-#sheetBox { position: relative; flex: none; }
-#poster {
-  position: absolute; top: 0; left: 0;
-  transform-origin: top left;
-  background: #fff;
-  color: #000;
-  box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 10px 30px rgba(0,0,0,.12), 0 30px 70px rgba(0,0,0,.08);
-  display: flex; flex-direction: column; align-items: center;
-  overflow: hidden;
-}
-#head { text-align: center; width: 100%; }
-#title {
-  margin: 0; font-weight: 500; text-transform: uppercase; white-space: nowrap;
-  letter-spacing: 0.42em; padding-left: 0.42em; line-height: 1.1;
-}
-#gridWrap { position: relative; flex: none; }
-#labels { display: flex; justify-content: space-between; font-family: var(--f-inter); color: #000; letter-spacing: .08em; text-transform: uppercase; }
-#grid { display: flex; flex-direction: column; }
-.row { display: flex; position: relative; }
-.c { flex: none; border-style: solid; border-color: #000; background: #fff; }
-.c.f { background-color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.c.f.hatch { background-color: #fff; background-image:
-  repeating-linear-gradient(45deg, transparent 0 28%, #000 28% 40%, transparent 40% 60%),
-  repeating-linear-gradient(-45deg, transparent 0 28%, #000 28% 40%, transparent 40% 60%); }
-.c.f.dot { background-color: #fff; background-image: radial-gradient(circle, #000 0 38%, transparent 42%); }
-.c.round { border-radius: 22%; }
-.age { position: absolute; top: 50%; transform: translateY(-50%); font-family: var(--f-inter); font-variant-numeric: tabular-nums; line-height: 1; color: #000; }
-#foot { text-align: center; margin-top: auto; }
-#quote { margin: 0; font-style: italic; text-wrap: balance; }
-#author { margin: 0; font-family: var(--f-inter); letter-spacing: .22em; text-transform: uppercase; }
-
-@media print {
-  html, body { height: auto; background: #fff; display: block; margin: 0; }
-  aside { display: none !important; }
-  main { display: block; overflow: visible; height: auto; padding: 0; }
-  #sheetBox { width: var(--W) !important; height: var(--H) !important; overflow: hidden; page-break-after: avoid; break-after: avoid; }
-  #poster { transform: none !important; box-shadow: none !important; }
-  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-}
-</style>
+<link rel="stylesheet" href="styles.css">
 <style id="pageRule">@page { size: 210mm 297mm; margin: 0; }</style>
 </head>
 <body>
@@ -178,7 +53,7 @@ main { flex: 1; min-width: 0; height: 100vh; overflow: auto; display: grid; plac
 
   <div class="field">
     <label for="quoteSize">Quote size <output id="quoteSizeOut"></output></label>
-    <input type="range" id="quoteSize" min="3" max="9" step="0.1" value="5.4">
+    <input type="range" id="quoteSize" min="3" max="9" step="0.1" value="4.8">
   </div>
 
   <details>
@@ -226,6 +101,10 @@ main { flex: 1; min-width: 0; height: 100vh; overflow: auto; display: grid; plac
       <label class="toggle"><span>Week 1 / Week 52 labels</span><input type="checkbox" id="weekLabels"></label>
       <label class="toggle"><span>5-year age markers</span><input type="checkbox" id="ageMarks" checked></label>
       <div class="field">
+        <label for="markerSize">Age marker size (A4) <output id="markerSizeOut"></output></label>
+        <input type="range" id="markerSize" min="1" max="3.5" step="0.1" value="1.8">
+      </div>
+      <div class="field">
         <label for="titleText">Title</label>
         <input type="text" id="titleText" value="Memento Mori">
       </div>
@@ -257,162 +136,6 @@ main { flex: 1; min-width: 0; height: 100vh; overflow: auto; display: grid; plac
   </div>
 </main>
 
-<script>
-(function () {
-  'use strict';
-  var PAPER = { A4: [210, 297], A3: [297, 420], A2: [420, 594] };
-  var FONTS = { cinzel: 'var(--f-cinzel)', cormorant: 'var(--f-cormorant)', playfair: 'var(--f-playfair)', inter: 'var(--f-inter)' };
-  var MM = 96 / 25.4;
-  var $ = function (id) { return document.getElementById(id); };
-  var S = { paper: 'A4', shape: 'square', fill: 'solid' };
-
-  var poster = $('poster'), box = $('sheetBox'), grid = $('grid'), wrap = $('gridWrap');
-  var head = $('head'), foot = $('foot'), title = $('title'), quote = $('quote'), author = $('author'), labels = $('labels');
-
-  function num(id) { return parseFloat($(id).value); }
-  function setOut(id, txt) { $(id + 'Out').textContent = txt; }
-
-  function seg(id, key) {
-    var btns = $(id).querySelectorAll('button');
-    btns.forEach(function (b) {
-      b.addEventListener('click', function () {
-        S[key] = b.dataset.v;
-        btns.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-        render();
-      });
-    });
-  }
-  seg('paper', 'paper'); seg('shape', 'shape'); seg('fill', 'fill');
-
-  function clampAge(v) { return Math.max(0, Math.min(100, isNaN(v) ? 0 : Math.round(v))); }
-  $('age').addEventListener('input', function () { $('ageNum').value = this.value; render(); });
-  $('ageNum').addEventListener('input', function () { var v = clampAge(parseFloat(this.value)); $('age').value = v; render(); });
-  $('ageNum').addEventListener('blur', function () { this.value = $('age').value; });
-
-  ['titleFont', 'quoteFont', 'quoteSize', 'life', 'spread', 'size', 'stroke', 'midGap', 'decGap',
-   'weekLabels', 'ageMarks', 'titleText', 'quoteText', 'authorText'].forEach(function (id) {
-    $(id).addEventListener('input', render);
-    $(id).addEventListener('change', render);
-  });
-
-  function buildGrid(years, filled, o) {
-    var frag = document.createDocumentFragment();
-    for (var y = 0; y < years; y++) {
-      var row = document.createElement('div');
-      row.className = 'row';
-      if (y + 1 < years) row.style.marginBottom = ((y + 1) % 10 === 0 ? o.decade : o.gap) + 'mm';
-      row.style.gap = o.gap + 'mm';
-      for (var w = 0; w < 52; w++) {
-        var c = document.createElement('i');
-        var cls = 'c';
-        if (y * 52 + w < filled) cls += ' f' + (S.fill === 'solid' ? '' : ' ' + S.fill);
-        if (S.shape === 'round') cls += ' round';
-        c.className = cls;
-        if (w === 26) c.style.marginLeft = Math.max(0, o.mid - o.gap) + 'mm';
-        row.appendChild(c);
-      }
-      if (o.marks && (y + 1) % 5 === 0) {
-        var a = document.createElement('span');
-        a.className = 'age';
-        a.textContent = y + 1;
-        row.appendChild(a);
-      }
-      frag.appendChild(row);
-    }
-    grid.replaceChildren(frag);
-  }
-
-  function render() {
-    var dim = PAPER[S.paper], W = dim[0], H = dim[1], k = W / 210;
-    var age = clampAge(num('age')), years = Math.round(num('life'));
-    var spread = num('spread'), boxScale = num('size'), stroke = num('stroke');
-    var midMul = num('midGap'), decMul = num('decGap');
-    var marks = $('ageMarks').checked, showLabels = $('weekLabels').checked;
-
-    setOut('age', age);
-    setOut('life', years + ' yrs');
-    setOut('spread', Math.round(spread * 100) + '%');
-    setOut('size', Math.round(boxScale * 100) + '%');
-    setOut('stroke', stroke.toFixed(2) + ' mm');
-    setOut('midGap', midMul.toFixed(1) + '×');
-    setOut('decGap', decMul.toFixed(1) + '×');
-    setOut('quoteSize', num('quoteSize').toFixed(1));
-
-    document.documentElement.style.setProperty('--W', W + 'mm');
-    document.documentElement.style.setProperty('--H', H + 'mm');
-    $('pageRule').textContent = '@page { size: ' + W + 'mm ' + H + 'mm; margin: 0; }';
-    poster.style.width = W + 'mm';
-    poster.style.height = H + 'mm';
-
-    // Text blocks
-    title.textContent = $('titleText').value;
-    title.style.fontFamily = FONTS[$('titleFont').value];
-    title.style.fontSize = (10.5 * k) + 'mm';
-    head.style.padding = (0.06 * H) + 'mm ' + (0.06 * W) + 'mm ' + (0.035 * H) + 'mm';
-    quote.textContent = '\u201C' + $('quoteText').value.trim() + '\u201D';
-    quote.style.fontFamily = FONTS[$('quoteFont').value];
-    quote.style.fontSize = (num('quoteSize') * k) + 'mm';
-    quote.style.lineHeight = '1.45';
-    quote.style.maxWidth = (0.72 * W) + 'mm';
-    quote.style.margin = '0 auto';
-    author.textContent = $('authorText').value ? '\u2014 ' + $('authorText').value : '';
-    author.style.fontSize = (2.6 * k) + 'mm';
-    author.style.marginTop = (3.5 * k) + 'mm';
-    foot.style.padding = (0.03 * H) + 'mm ' + (0.06 * W) + 'mm ' + (0.055 * H) + 'mm';
-
-    labels.style.display = showLabels ? 'flex' : 'none';
-    var labelH = showLabels ? 4.5 * k : 0;
-    labels.style.fontSize = (2.2 * k) + 'mm';
-    labels.style.height = labelH + 'mm';
-
-    // Fit the grid between header and footer
-    var headH = head.offsetHeight / MM, footH = foot.offsetHeight / MM;
-    var availH = H - headH - footH - labelH;
-    var availW = W - 2 * 0.115 * W;
-    var decades = Math.floor((years - 1) / 10);
-    var unitsW = 52 + 51 * spread + Math.max(0, midMul - spread);
-    var unitsH = years + (years - 1) * spread + decades * decMul;
-    var sFull = Math.min(availW / unitsW, availH / unitsH);
-    // Boxes can outgrow 100% by eating into the spacing; keep a hairline gap
-    var s = Math.min(sFull * boxScale, sFull * (1 + spread) - 0.06 * sFull);
-    var slack = sFull - s; // keeps the cell pitch constant when boxes shrink
-    var gap = sFull * spread + slack;
-    var o = { gap: +gap.toFixed(4), mid: +Math.max(0, sFull * midMul + slack).toFixed(4),
-              decade: +(gap + sFull * decMul).toFixed(4), marks: marks };
-
-    buildGrid(years, Math.min(age * 52, years * 52), o);
-    var bw = Math.min(stroke, s / 3);
-    var css = grid.getElementsByClassName('c');
-    for (var i = 0; i < css.length; i++) {
-      var st = css[i].style;
-      st.width = st.height = s + 'mm';
-      st.borderWidth = bw + 'mm';
-    }
-    var ages = grid.querySelectorAll('.age');
-    var ageFont = Math.min(Math.max(s * 1.05, 2.3 * k), 3.4 * k);
-    ages.forEach(function (a) {
-      a.style.fontSize = ageFont + 'mm';
-      a.style.left = '100%';
-      a.style.marginLeft = (sFull * 1.2 + (sFull - s) / 2) + 'mm';
-    });
-
-    // Preview scaling
-    var m = $('sheetBox').parentElement;
-    var availPxW = m.clientWidth - 72, availPxH = m.clientHeight - 72;
-    var sc = Math.min(availPxW / (W * MM), availPxH / (H * MM), 1.6);
-    sc = Math.max(sc, 0.1);
-    if (window.matchMedia('print').matches) sc = 1;
-    box.style.width = (W * MM * sc) + 'px';
-    box.style.height = (H * MM * sc) + 'px';
-    poster.style.transform = 'scale(' + sc + ')';
-  }
-
-  $('print').addEventListener('click', function () { window.print(); });
-  window.addEventListener('resize', render);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
-  window.matchMedia('print').addEventListener && window.matchMedia('print').addEventListener('change', render);
-  render();
-})();
-</script>
+<script src="app.js"></script>
 </body>
 </html>
