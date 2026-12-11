@@ -28,7 +28,7 @@
     authorText: { type: 'text', value: 'Seneca', default: 'Seneca', id: 'authorText' },
     zoom: { type: 'number', value: 1, default: 1, min: 0.25, max: 4, step: 0.25 },
     previewFrame: { type: 'boolean', value: true, default: true, id: 'previewFrame' },
-    view: { type: 'enum', value: 'editor', default: 'editor', values: ['editor', 'poster'] }
+    view: { type: 'enum', value: 'editor', default: 'editor', values: ['editor', 'poster', 'presentation'] }
   };
   var previewScale = 1, gridSnapFrame = 0;
 
@@ -79,7 +79,7 @@
     return params;
   }
 
-  function replaceUrlFromConfig() {
+  function replaceUrlFromConfig(mode, state) {
     var params = new URLSearchParams(window.location.search);
     Object.keys(C).forEach(function (key) {
       params.delete(key);
@@ -89,7 +89,7 @@
     var next = window.location.pathname + (query ? '?' + query : '') + window.location.hash;
     try {
       if (next !== window.location.pathname + window.location.search + window.location.hash) {
-        window.history.replaceState(window.history.state, '', next);
+        window.history[mode === 'push' ? 'pushState' : 'replaceState'](state === undefined ? window.history.state : state, '', next);
       }
       $('urlStatus').textContent = '';
     } catch (error) {
@@ -105,6 +105,7 @@
 
   function applyConfigToControls() {
     document.body.classList.toggle('poster-view', C.view.value === 'poster');
+    document.body.classList.toggle('presentation-view', C.view.value === 'presentation');
     document.body.classList.toggle('editor-view', C.view.value === 'editor');
     Object.keys(C).forEach(function (key) {
       var def = C[key], value = def.value;
@@ -333,11 +334,14 @@
   function scalePreview() {
     var dim = PAPER[C.paper.value], W = dim[0], H = dim[1];
     var m = box.parentElement;
-    var framed = C.previewFrame.value && !window.matchMedia('print').matches;
+    var presentation = C.view.value === 'presentation';
+    var framed = (presentation || C.previewFrame.value) && !window.matchMedia('print').matches;
     var frameMm = framed ? W * 0.025 : 0;
-    var availPxW = m.clientWidth - 72, availPxH = m.clientHeight - 72;
-    var sc = Math.min(availPxW / ((W + 2 * frameMm) * MM), availPxH / ((H + 2 * frameMm) * MM), 1.6);
-    sc = Math.max(sc, 0.1) * C.zoom.value;
+    var margin = presentation ? Math.max(24, Math.min(48, Math.min(m.clientWidth, m.clientHeight) * 0.04)) : 36;
+    var availPxW = m.clientWidth - 2 * margin, availPxH = m.clientHeight - 2 * margin;
+    var sc = Math.min(availPxW / ((W + 2 * frameMm) * MM), availPxH / ((H + 2 * frameMm) * MM), presentation ? Infinity : 1.6);
+    sc = Math.max(sc, 0.1);
+    if (!presentation) sc *= C.zoom.value;
     if (window.matchMedia('print').matches) sc = 1;
     previewScale = sc;
     var framePx = frameMm * MM * sc;
@@ -554,6 +558,25 @@
     return sprite;
   }
 
+  function showPresentation() {
+    C.view.value = 'presentation';
+    replaceUrlFromConfig('push', { mementoPresentationReturn: true });
+    applyConfigToControls();
+    render();
+    $('presentationExit').focus();
+  }
+
+  function leavePresentation() {
+    if (window.history.state && window.history.state.mementoPresentationReturn) {
+      window.history.back();
+      return;
+    }
+    C.view.value = 'editor';
+    replaceUrlFromConfig();
+    applyConfigToControls();
+    render();
+    $('present').focus();
+  }
   bindControls();
   readUrl();
   replaceUrlFromConfig();
@@ -562,10 +585,12 @@
   $('zoomOut').addEventListener('click', function () { commitFromControl('zoom', C.zoom.value - C.zoom.step); });
   $('zoomIn').addEventListener('click', function () { commitFromControl('zoom', C.zoom.value + C.zoom.step); });
   $('zoomFit').addEventListener('click', function () { commitFromControl('zoom', C.zoom.default); });
+  $('present').addEventListener('click', showPresentation);
+  $('presentationExit').addEventListener('click', leavePresentation);
   box.parentElement.addEventListener('scroll', scheduleGridSnap, { passive: true });
   window.addEventListener('scroll', scheduleGridSnap, { passive: true });
   if (window.ResizeObserver) {
-    var previewResizeObserver = new ResizeObserver(scheduleGridSnap);
+    var previewResizeObserver = new ResizeObserver(scalePreview);
     previewResizeObserver.observe(box.parentElement);
   }
   var dprMedia = null;
@@ -584,14 +609,17 @@
   });
   $('print').addEventListener('click', function () { window.print(); });
   window.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape' && C.view.value === 'poster') commitFromControl('view', 'editor');
+    if (event.key === 'Escape' && C.view.value === 'presentation') leavePresentation();
+    else if (event.key === 'Escape' && C.view.value === 'poster') commitFromControl('view', 'editor');
   });
   window.addEventListener('resize', function () { render(); });
   window.addEventListener('popstate', function () {
+    var wasPresentation = C.view.value === 'presentation';
     readUrl();
     replaceUrlFromConfig();
     applyConfigToControls();
     render();
+    if (wasPresentation && C.view.value !== 'presentation') $('present').focus();
   });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
   if (window.matchMedia('print').addEventListener) window.matchMedia('print').addEventListener('change', render);
