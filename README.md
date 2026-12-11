@@ -30,6 +30,15 @@ and also follows Back/Forward navigation.
 URLs include the age and custom text; they may also be stored in browser
 history and web server or proxy access logs.
 
+For a more focused framed view, use **Present full screen** at the top left of
+the preview, or add `view=presentation`. Presentation view fits the poster as
+large as possible with responsive viewport margins and always shows the frame,
+even when the editor frame preference is off. It responds to viewport changes
+without modifying editor zoom, frame, or print settings. The close button or
+Escape returns through the browser history when presentation was entered from
+the editor; direct presentation URLs return to the editor in place. Zoom,
+frame, and presentation view state remain independently URL-backed.
+
 Use the preview zoom controls to enlarge or reduce the poster on screen, or
 select Fit to return to the fitted view. Zoom, frame state, and every other
 setting update the current URL with `history.replaceState`, so ordinary edits

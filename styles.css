@@ -131,6 +131,17 @@ details[open] summary::after { content: "–"; }
 /* Stage */
 .preview { flex: 1; min-width: 0; height: 100vh; position: relative; }
 main { width: 100%; height: 100%; overflow: auto; display: grid; place-items: center; padding: 36px; }
+.presentation-control, .presentation-exit {
+  position: absolute; z-index: 2; top: 16px; font: inherit; font-weight: 500;
+  color: var(--ink); background: var(--side); border: 1px solid var(--line);
+  border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.1); cursor: pointer;
+}
+.presentation-control { left: 16px; display: flex; align-items: center; gap: 7px; padding: 9px 12px; }
+.presentation-control span { font-size: 17px; line-height: 1; }
+.presentation-control:hover, .presentation-exit:hover { border-color: #b5b5bd; background: #fff; }
+.presentation-control:focus-visible, .presentation-exit:focus-visible { outline: 3px solid #8a7652; outline-offset: 2px; }
+.presentation-exit { display: none; right: 20px; gap: 8px; padding: 10px 13px; background: rgba(249,249,251,.94); }
+.presentation-exit span { font-size: 18px; line-height: 0; }
 .frame-control {
   position: absolute; top: 16px; right: 16px; gap: 12px; padding: 9px 12px;
   background: var(--side); border: 1px solid var(--line); border-radius: 10px;
@@ -213,13 +224,31 @@ main { width: 100%; height: 100%; overflow: auto; display: grid; place-items: ce
   body.poster-view .site-version { display: none !important; }
   body.poster-view .preview { width: 100%; height: 100vh; }
   body.poster-view main { padding: 0; }
+  body.poster-view .presentation-control,
+  body.poster-view .presentation-exit { display: none; }
+
+  body.presentation-view { display: block; overflow: hidden; background: #121214; }
+  body.presentation-view aside,
+  body.presentation-view .consent,
+  body.presentation-view #aboutDialog,
+  body.presentation-view .frame-control,
+  body.presentation-view .zoom-controls,
+  body.presentation-view .site-version,
+  body.presentation-view .presentation-control { display: none !important; }
+  body.presentation-view .preview { width: 100vw; height: 100vh; height: 100dvh; }
+  body.presentation-view main { padding: 0; overflow: hidden; }
+  body.presentation-view .presentation-exit { display: flex; align-items: center; }
+  body.presentation-view #sheetBox.framed {
+    box-shadow: 0 0 0 1px #000, 0 12px 42px rgba(0,0,0,.55);
+  }
 }
 
 @media print {
   html, body { height: auto; background: #fff; display: block; margin: 0; }
   aside { display: none !important; }
   .preview { height: auto; }
-  .zoom-controls, .frame-control, .site-version, .consent, #aboutDialog { display: none !important; }
+  .zoom-controls, .frame-control, .site-version, .consent, #aboutDialog,
+  .presentation-control, .presentation-exit { display: none !important; }
   main { display: block; overflow: visible; height: auto; padding: 0; }
   #sheetBox { width: var(--W) !important; height: var(--H) !important; overflow: hidden; page-break-after: avoid; break-after: avoid; }
   #sheetBox.framed { box-shadow: none; }

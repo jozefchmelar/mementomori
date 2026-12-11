@@ -74,6 +74,18 @@ function posterSignature(window) {
   };
 }
 
+function setPreviewViewport(window, width, height) {
+  const preview = window.document.querySelector('.preview main');
+  Object.defineProperty(preview, 'clientWidth', { configurable: true, value: width });
+  Object.defineProperty(preview, 'clientHeight', { configurable: true, value: height });
+  window.dispatchEvent(new window.Event('resize'));
+}
+
+function presentationScale(window) {
+  const transform = window.document.getElementById('poster').style.transform;
+  return Number(transform.match(/scale\(([^)]+)\)/)[1]);
+}
+
 afterEach(() => {
   for (const dom of openDoms.splice(0)) dom.window.close();
   vi.restoreAllMocks();
@@ -315,5 +327,74 @@ describe('URL-backed poster', () => {
     const rowY = row => Number(coordinates[row * 52][2]);
     expect(rowY(10) - rowY(9)).toBeGreaterThan(rowY(1) - rowY(0));
     expect(vector.style.top).not.toBe('0mm');
+  });
+});
+
+describe('presentation view', () => {
+  it('is discoverable from the editor and always frames the poster without changing editor preferences', () => {
+    const { window } = loadApp('?age=42&zoom=1.75&previewFrame=0&view=editor');
+    const { document } = window;
+    const present = document.getElementById('present');
+
+    expect(present.hidden).toBe(false);
+    expect(present.textContent).toContain('Present full screen');
+    present.click();
+
+    expect(document.body.classList.contains('presentation-view')).toBe(true);
+    expect(document.getElementById('sheetBox').classList.contains('framed')).toBe(true);
+    expect(document.getElementById('previewFrame').checked).toBe(false);
+    expect(currentParams(window).get('previewFrame')).toBe('0');
+    expect(currentParams(window).get('zoom')).toBe('1.75');
+    expect(currentParams(window).get('view')).toBe('presentation');
+    expect(document.activeElement).toBe(document.getElementById('presentationExit'));
+  });
+
+  it('fits the framed poster on resize while preserving aspect ratio and ignoring editor zoom', () => {
+    const { window } = loadApp('?paper=A4&zoom=4&previewFrame=0&view=presentation');
+    const box = window.document.getElementById('sheetBox');
+    const poster = window.document.getElementById('poster');
+
+    setPreviewViewport(window, 1000, 700);
+    const landscapeScale = presentationScale(window);
+    expect(landscapeScale).toBeCloseTo(644 / ((297 + 10.5) * 96 / 25.4), 5);
+    expect(parseFloat(box.style.width) / parseFloat(box.style.height)).toBeCloseTo((210 + 10.5) / (297 + 10.5), 5);
+    expect(poster.style.width).toBe('210mm');
+
+    setPreviewViewport(window, 500, 1000);
+    const portraitScale = presentationScale(window);
+    expect(portraitScale).toBeCloseTo(452 / ((210 + 10.5) * 96 / 25.4), 5);
+    expect(portraitScale).toBeLessThan(1);
+    expect(currentParams(window).get('zoom')).toBe('4');
+    expect(currentParams(window).get('previewFrame')).toBe('0');
+  });
+
+  it('uses history to restore the editor and its state after exiting with Escape', async () => {
+    const { window } = loadApp('?age=61&paper=A3&zoom=1.5&previewFrame=0&view=editor');
+    const { document } = window;
+    document.getElementById('present').click();
+
+    const restored = new Promise(resolve => window.addEventListener('popstate', resolve, { once: true }));
+    window.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape' }));
+    await restored;
+
+    expect(currentParams(window).get('view')).toBe('editor');
+    expect(document.getElementById('ageNum').value).toBe('61');
+    expect(document.getElementById('zoomLevel').textContent).toBe('150%');
+    expect(document.getElementById('previewFrame').checked).toBe(false);
+    expect(document.getElementById('sheetBox').classList.contains('framed')).toBe(false);
+    expect(document.activeElement).toBe(document.getElementById('present'));
+  });
+
+  it('leaves a direct presentation URL without discarding poster settings', () => {
+    const { window } = loadApp('?age=29&paper=A2&zoom=2&previewFrame=1&view=presentation');
+    const { document } = window;
+
+    window.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape' }));
+
+    expect(currentParams(window).get('view')).toBe('editor');
+    expect(document.getElementById('ageNum').value).toBe('29');
+    expect(document.getElementById('paper').querySelector('[data-v="A2"]').getAttribute('aria-pressed')).toBe('true');
+    expect(document.getElementById('zoomLevel').textContent).toBe('200%');
+    expect(document.getElementById('previewFrame').checked).toBe(true);
   });
 });
