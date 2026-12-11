@@ -35,9 +35,13 @@
   var poster = $('poster'), box = $('sheetBox'), grid = $('grid'), wrap = $('gridWrap');
   var head = $('head'), foot = $('foot'), title = $('title'), quote = $('quote'), author = $('author'), labels = $('labels');
   var previewGrid = document.createElement('div');
+  var vectorGrid = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   previewGrid.className = 'grid-preview';
   previewGrid.setAttribute('aria-hidden', 'true');
   box.appendChild(previewGrid);
+  vectorGrid.classList.add('grid-vector');
+  vectorGrid.setAttribute('aria-hidden', 'true');
+  wrap.appendChild(vectorGrid);
 
   function setOut(id, txt) { $(id + 'Out').textContent = txt; }
 
@@ -179,6 +183,73 @@
     grid.replaceChildren(frag);
   }
 
+  function buildVectorGrid(years, filled, size, stroke, o, labelHeight) {
+    var ns = 'http://www.w3.org/2000/svg';
+    function element(name, attributes) {
+      var node = document.createElementNS(ns, name);
+      Object.keys(attributes).forEach(function (key) { node.setAttribute(key, attributes[key]); });
+      return node;
+    }
+
+    if (size <= 0) {
+      vectorGrid.replaceChildren();
+      return;
+    }
+    var width = 52 * size + 51 * o.gap + Math.max(0, o.mid - o.gap);
+    var height = years * size + (years - 1) * o.gap + Math.floor((years - 1) / 10) * (o.decade - o.gap);
+    vectorGrid.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+    vectorGrid.style.width = width + 'mm';
+    vectorGrid.style.height = height + 'mm';
+    vectorGrid.style.top = labelHeight + 'mm';
+
+    var defs = element('defs', {});
+    var side = size - stroke;
+    var radius = C.shape.value === 'round' ? Math.max(0, size * 0.22 - stroke / 2) : 0;
+    if (C.fill.value === 'hatch') {
+      var pitch = size * 0.55;
+      var pattern = element('pattern', { id: 'grid-hatch', width: pitch, height: pitch, patternUnits: 'userSpaceOnUse' });
+      pattern.appendChild(element('path', {
+        d: 'M ' + -pitch + ' 0 l ' + (2 * pitch) + ' ' + (2 * pitch) +
+          ' M 0 ' + -pitch + ' l ' + (2 * pitch) + ' ' + (2 * pitch) +
+          ' M 0 ' + (2 * pitch) + ' l ' + (2 * pitch) + ' ' + (-2 * pitch) +
+          ' M ' + -pitch + ' ' + pitch + ' l ' + (2 * pitch) + ' ' + (-2 * pitch),
+        stroke: '#000', 'stroke-width': size * 0.12
+      }));
+      defs.appendChild(pattern);
+    }
+
+    var outlines = [], fills = [], dots = [];
+    var shape = radius
+      ? ' h ' + (side - 2 * radius) + ' q ' + radius + ' 0 ' + radius + ' ' + radius +
+        ' v ' + (side - 2 * radius) + ' q 0 ' + radius + ' ' + -radius + ' ' + radius +
+        ' h ' + -(side - 2 * radius) + ' q ' + -radius + ' 0 ' + -radius + ' ' + -radius +
+        ' v ' + -(side - 2 * radius) + ' q 0 ' + -radius + ' ' + radius + ' ' + -radius + ' z'
+      : ' h ' + side + ' v ' + side + ' h ' + -side + ' z';
+    var y = 0;
+    for (var row = 0; row < years; row++) {
+      for (var col = 0; col < 52; col++) {
+        var x = col * (size + o.gap) + (col >= 26 ? Math.max(0, o.mid - o.gap) : 0);
+        var isFilled = row * 52 + col < filled;
+        var path = 'M ' + (x + stroke / 2 + radius) + ' ' + (y + stroke / 2) + shape;
+        outlines.push(path);
+        if (isFilled && C.fill.value !== 'dot') fills.push(path);
+        if (isFilled && C.fill.value === 'dot') {
+          var dotRadius = Math.min(size * 0.38, side / 2 - stroke / 2);
+          dots.push('M ' + (x + size / 2 - dotRadius) + ' ' + (y + size / 2) +
+            ' a ' + dotRadius + ' ' + dotRadius + ' 0 1 0 ' + (2 * dotRadius) + ' 0' +
+            ' a ' + dotRadius + ' ' + dotRadius + ' 0 1 0 ' + (-2 * dotRadius) + ' 0 z');
+        }
+      }
+      y += size + ((row + 1) % 10 === 0 ? o.decade : o.gap);
+    }
+    vectorGrid.replaceChildren(
+      defs,
+      element('path', { d: fills.join(' '), fill: C.fill.value === 'hatch' ? 'url(#grid-hatch)' : '#000' }),
+      element('path', { d: dots.join(' '), fill: '#000' }),
+      element('path', { d: outlines.join(' '), fill: 'none', stroke: '#111', 'stroke-width': stroke })
+    );
+  }
+
   function render() {
     var dim = PAPER[C.paper.value], W = dim[0], H = dim[1], k = W / 210;
     var age = C.age.value, years = C.life.value;
@@ -244,6 +315,7 @@
     wrap.style.left = (-markerReserve / 2) + 'mm';
     buildGrid(years, Math.min(age * 52, years * 52), o);
     var bw = Math.min(stroke, s / 3);
+    buildVectorGrid(years, Math.min(age * 52, years * 52), s, bw, o, labelH);
     var css = grid.getElementsByClassName('c');
     for (var i = 0; i < css.length; i++) {
       css[i].style.width = css[i].style.height = s + 'mm';
