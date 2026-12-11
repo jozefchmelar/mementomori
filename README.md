@@ -8,6 +8,6 @@ when available; local fallback fonts are used offline.
 
 Use the preview zoom controls to enlarge or reduce the poster on screen, or
 select Fit to return to the fitted view. Zoom does not affect printing.
-The Preview frame switch shows or hides a black frame on screen only.
-Under Advanced, page padding adds space on all sides of the poster. Its A4
+The Preview frame switch at the top right shows or hides a black frame on
+screen only. Page margin sets the space around the poster content; its A4
 value scales proportionally for larger paper and applies to printing too.

@@ -93,31 +93,30 @@
     // Text blocks
     title.textContent = $('titleText').value;
     title.style.fontFamily = FONTS[$('titleFont').value];
-    title.style.fontSize = (10.5 * k) + 'mm';
-    head.style.padding = (0.025 * H) + 'mm ' + (0.06 * W) + 'mm ' + (0.015 * H) + 'mm';
+    title.style.fontSize = (8.5 * k) + 'mm';
+    head.style.padding = '0 0 ' + (0.015 * H) + 'mm';
     quote.textContent = '\u201C' + $('quoteText').value.trim() + '\u201D';
     quote.style.fontFamily = FONTS[$('quoteFont').value];
     quote.style.fontSize = (num('quoteSize') * k) + 'mm';
     quote.style.lineHeight = '1.45';
     quote.style.maxWidth = (0.84 * W) + 'mm';
     quote.style.margin = '0 auto';
-    author.textContent = $('authorText').value;
+    author.textContent = $('authorText').value ? '\u2014 ' + $('authorText').value.trim().replace(/^[\u2014-]\s*/, '') : '';
     author.style.fontSize = (2.6 * k) + 'mm';
     author.style.marginTop = (3.5 * k) + 'mm';
-    foot.style.padding = (0.012 * H) + 'mm ' + (0.06 * W) + 'mm ' + (0.025 * H) + 'mm';
+    foot.style.padding = (0.012 * H) + 'mm 0 0';
 
     labels.style.display = showLabels ? 'flex' : 'none';
     var labelH = showLabels ? 4.5 * k : 0;
     labels.style.fontSize = (2.2 * k) + 'mm';
     labels.style.height = labelH + 'mm';
 
-    // Fit the grid between header and footer
+    // Fit the grid inside the page margins between the header and footer.
     var headH = head.offsetHeight / MM, footH = foot.offsetHeight / MM;
     var availH = H - 2 * pagePadding - headH - footH - labelH;
-    // Reserve room for the markers as well as a small page margin.
     var markerGap = 0.8 * k;
     var markerReserve = marks ? markerGap + 3 * ageFont : 0;
-    var availW = 0.92 * (W - 2 * pagePadding) - markerReserve - 0.5;
+    var availW = W - 2 * pagePadding - markerReserve - 0.5;
     var decades = Math.floor((years - 1) / 10);
     // Boxes can outgrow 100% by eating into the spacing; keep a hairline gap.
     var sizeRatio = Math.min(boxScale, 1 + spread - 0.06);
@@ -125,13 +124,13 @@
     var unitsH = sizeRatio + (years - 1) * (1 + spread) + decades * decMul;
     var sFull = Math.max(0, Math.min(availW / unitsW, availH / unitsH));
     var s = sFull * sizeRatio;
-    var slack = sFull - s; // keeps the cell pitch constant when boxes shrink
+    var slack = sFull - s;
     var gap = sFull * spread + slack;
     var o = { gap: gap, mid: Math.max(0, sFull * midMul + slack),
               decade: gap + sFull * decMul, marks: marks };
 
+    wrap.style.left = (markerReserve / 2) + 'mm';
     buildGrid(years, Math.min(age * 52, years * 52), o);
-    wrap.style.left = (-markerReserve / 2) + 'mm';
     var bw = Math.min(stroke, s / 3);
     var css = grid.getElementsByClassName('c');
     for (var i = 0; i < css.length; i++) {
@@ -142,8 +141,8 @@
     var ages = grid.querySelectorAll('.age');
     ages.forEach(function (a) {
       a.style.fontSize = ageFont + 'mm';
-      a.style.left = '100%';
-      a.style.marginLeft = markerGap + 'mm';
+      a.style.right = '100%';
+      a.style.marginRight = markerGap + 'mm';
     });
 
     scalePreview();
