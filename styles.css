@@ -80,6 +80,24 @@ details[open] summary::after { content: "–"; }
   box-shadow: 0 0 0 10px var(--side);
 }
 #print:hover { background: #222; }
+#privacySettings {
+  font: inherit; color: var(--muted); background: transparent; border: 0;
+  padding: 0; text-align: left; text-decoration: underline; cursor: pointer;
+}
+.consent {
+  position: fixed; z-index: 10; left: 16px; bottom: 16px; width: min(390px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px); overflow: auto; padding: 18px; border: 1px solid var(--line);
+  border-radius: 12px; background: #fff; box-shadow: 0 4px 24px rgba(0,0,0,.2);
+}
+.consent[hidden] { display: none; }
+.consent h2 { margin: 0; font-size: 15px; }
+.consent p { margin: 10px 0; }
+.consent a { color: inherit; }
+.consent-actions { display: flex; gap: 8px; }
+.consent-actions button {
+  flex: 1; padding: 9px; font: inherit; cursor: pointer;
+  background: #fff; color: var(--ink); border: 1px solid var(--ink); border-radius: 8px;
+}
 
 /* Stage */
 .preview { flex: 1; min-width: 0; height: 100vh; position: relative; }
@@ -154,7 +172,7 @@ main { width: 100%; height: 100%; overflow: auto; display: grid; place-items: ce
   html, body { height: auto; background: #fff; display: block; margin: 0; }
   aside { display: none !important; }
   .preview { height: auto; }
-  .zoom-controls, .frame-control { display: none !important; }
+  .zoom-controls, .frame-control, .consent { display: none !important; }
   main { display: block; overflow: visible; height: auto; padding: 0; }
   #sheetBox { width: var(--W) !important; height: var(--H) !important; overflow: hidden; page-break-after: avoid; break-after: avoid; }
   #sheetBox.framed { box-shadow: none; }
