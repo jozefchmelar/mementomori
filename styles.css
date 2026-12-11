@@ -135,7 +135,7 @@ main { width: 100%; height: 100%; overflow: auto; display: grid; place-items: ce
   box-shadow: 0 2px 8px rgba(0,0,0,.1);
 }
 .zoom-controls {
-  position: absolute; right: 16px; bottom: 16px; display: flex; align-items: center;
+  position: absolute; right: 16px; bottom: 30px; display: flex; align-items: center;
   gap: 2px; padding: 4px; background: var(--side); border: 1px solid var(--line);
   border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.1);
 }
@@ -146,6 +146,7 @@ main { width: 100%; height: 100%; overflow: auto; display: grid; place-items: ce
 .zoom-controls button:hover:not(:disabled) { background: var(--line); }
 .zoom-controls button:disabled { color: #aaa; cursor: default; }
 .zoom-controls output { min-width: 42px; text-align: center; font-variant-numeric: tabular-nums; }
+.site-version { position: absolute; right: 16px; bottom: 6px; color: var(--muted); font-size: 10px; }
 #sheetBox { position: relative; flex: none; }
 #sheetBox.framed {
   box-shadow: 0 0 0 1px #080808, 0 2px 4px rgba(0,0,0,.2), 0 14px 35px rgba(0,0,0,.2);
@@ -199,7 +200,7 @@ main { width: 100%; height: 100%; overflow: auto; display: grid; place-items: ce
   html, body { height: auto; background: #fff; display: block; margin: 0; }
   aside { display: none !important; }
   .preview { height: auto; }
-  .zoom-controls, .frame-control, .consent, #aboutDialog { display: none !important; }
+  .zoom-controls, .frame-control, .site-version, .consent, #aboutDialog { display: none !important; }
   main { display: block; overflow: visible; height: auto; padding: 0; }
   #sheetBox { width: var(--W) !important; height: var(--H) !important; overflow: hidden; page-break-after: avoid; break-after: avoid; }
   #sheetBox.framed { box-shadow: none; }

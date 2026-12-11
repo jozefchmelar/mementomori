@@ -17,6 +17,8 @@ value scales proportionally for larger paper and applies to printing too.
 
 When changing `styles.css`, `app.js`, or `analytics.js`, update the corresponding version query
 in `index.html` so browsers load the new asset rather than a cached copy.
+Update the displayed version in `index.html` on each deployment using
+`vYYYY.MM.DD.N`, incrementing N for deployments on the same day.
 
 Google Analytics and Google Tag Manager load only if a visitor accepts
 analytics cookies. Configure the Tag Manager container for analytics only and
