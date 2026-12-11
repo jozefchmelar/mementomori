@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3ed">
+  <title>MEMENTO MORI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,500;1,400&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1d2924;
+      --muted: #6f7771;
+      --canvas: #f3f1eb;
+      --line: #deded7;
+      --accent: #6e746f;
+      --ui-font: "Lora", Georgia, serif;
+      --header-font: "Cormorant Garamond", "Times New Roman", serif;
+      --quote-font: "Libre Baskerville", Georgia, serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font: 15px/1.5 var(--ui-font);
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font: inherit; }
+    button, input, select, textarea { color: inherit; }
+    :focus-visible { outline: 3px solid #8b9b8e; outline-offset: 3px; }
+
+    .masthead {
+      padding: 18px 24px;
+      background: #1d2924;
+      color: #f6f4ee;
+    }
+    .masthead-inner {
+      max-width: 1180px;
+      margin: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font: 600 13px/1.2 var(--header-font);
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .brand-mark {
+      width: 27px;
+      height: 27px;
+      border: 1px solid #c5cdc5;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font: 18px/1 var(--header-font);
+    }
+    .masthead-note { color: #c8cec8; font-size: 12px; letter-spacing: .04em; }
+    main { max-width: 1180px; margin: auto; padding: 36px 24px 60px; }
+    .intro { max-width: 700px; margin: 0 auto 30px; text-align: center; }
+    .eyebrow {
+      margin: 0 0 6px;
+      color: #6d786f;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+    .intro h1 {
+      margin: 0;
+      font: 400 clamp(38px, 6vw, 56px)/1.05 var(--header-font);
+      letter-spacing: .035em;
+    }
+    .intro p:last-child { margin: 12px auto 0; color: var(--muted); font-size: 14px; }
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(270px, 330px) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+    .controls, .preview-panel {
+      min-width: 0;
+      border: 1px solid #e1dfd7;
+      border-radius: 11px;
+      background: #fffefa;
+      box-shadow: 0 8px 26px rgb(29 41 36 / 5%);
+    }
+    .controls { padding: 22px; }
+    .section-heading { margin: 0 0 18px; font: 400 24px/1.15 var(--header-font); }
+    .field { margin: 0 0 17px; }
+    .field label, .field-title {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .035em;
+    }
+    .field-hint { display: block; margin-top: 5px; color: var(--muted); font-size: 11px; }
+    input[type="date"], input[type="text"], select, textarea {
+      width: 100%;
+      min-height: 40px;
+      border: 1px solid #d5d8d1;
+      border-radius: 5px;
+      background: white;
+      padding: 8px 10px;
+    }
+    textarea { min-height: 100px; resize: vertical; }
+    input[type="range"] { width: 100%; accent-color: #35473c; }
+    .range-line { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .range-line label { margin-bottom: 6px; }
+    .range-value { color: #35473c; font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .range-limits { display: flex; justify-content: space-between; color: var(--muted); font-size: 10px; }
+    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .control-divider { height: 1px; margin: 19px 0; border: 0; background: var(--line); }
+    .actions { margin-top: 20px; }
+    .button {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid #26372d;
+      border-radius: 5px;
+      background: #26372d;
+      color: white;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      transition: background .15s ease;
+    }
+    .button:hover { background: #3b5143; }
+    .preview-panel { overflow: hidden; }
+    .preview-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid #e8e6df;
+    }
+    .preview-title { margin: 0; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+    .preview-size { color: var(--muted); font-size: 11px; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid #e8e6df;
+      background: #fcfbf7;
+    }
+    .stat { padding: 10px 8px; text-align: center; }
+    .stat + .stat { border-left: 1px solid #e8e6df; }
+    .stat-value { display: block; font: 400 22px/1.15 var(--header-font); }
+    .stat-label { display: block; color: var(--muted); font-size: 9px; letter-spacing: .06em; text-transform: uppercase; }
+    .screen-sheet-wrap { overflow: auto; padding: 22px; background: #eeece5; }
+
+    .page {
+      --page-width: 210mm;
+      --page-height: 297mm;
+      --cell: 2mm;
+      --print-cell: 2mm;
+      --screen-border: .75px;
+      --print-border: .75px;
+      --screen-label-size: 7px;
+      --print-label-size: 1.4mm;
+      --screen-space: .4px;
+      --screen-row-space: .4px;
+      --print-space: .1mm;
+      --screen-mid-gap: 2px;
+      --print-mid-gap: 1mm;
+      --screen-decade-gap: 2px;
+      --print-decade-gap: 1mm;
+      width: min(100%, 720px);
+      min-width: 720px;
+      aspect-ratio: 210 / 297;
+      margin: 0 auto;
+      padding: 0;
+      overflow: hidden;
+      background: #fff;
+      color: #111;
+      box-shadow: 0 7px 24px rgb(29 41 36 / 13%);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      font-family: var(--header-font);
+    }
+    .page-heading {
+      flex: 0 0 auto;
+      height: 11%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2% 7% 0;
+      text-align: center;
+    }
+    .page-title {
+      max-width: 100%;
+      margin: 0;
+      color: #111;
+      font: 500 var(--screen-title-size)/1.08 var(--header-font);
+      letter-spacing: .14em;
+      overflow-wrap: anywhere;
+      text-transform: uppercase;
+    }
+    .grid-frame {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 4.3%;
+    }
+    .grid-heading, .year-row {
+      display: grid;
+      grid-template-columns: var(--side-width) var(--strip-width) var(--side-width);
+      column-gap: var(--column-gap);
+      width: max-content;
+      max-width: 100%;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .grid-heading {
+      flex: 0 0 auto;
+      margin-bottom: var(--heading-gap);
+      color: #555;
+      font: 600 var(--heading-size)/1.2 var(--ui-font);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .week-heading { display: flex; justify-content: space-between; }
+    .life-grid {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--screen-row-space);
+      align-items: stretch;
+    }
+    .year-row {
+      position: relative;
+      height: var(--cell);
+      align-items: center;
+    }
+    .year-row.decade { margin-top: var(--screen-decade-gap); }
+    .week-strip {
+      display: flex;
+      align-items: center;
+      gap: var(--screen-space);
+      width: var(--strip-width);
+    }
+    .week {
+      flex: 0 0 var(--cell);
+      width: var(--cell);
+      height: var(--cell);
+      border: var(--screen-border) solid #000;
+      background: #fff;
+    }
+    .week:nth-child(26) { margin-right: var(--screen-mid-gap); }
+    .week.lived { background: #000; }
+    .row-marker {
+      align-self: center;
+      color: #444;
+      font: 500 var(--screen-label-size)/1 var(--ui-font);
+      text-align: left;
+      white-space: nowrap;
+    }
+    .empty-note {
+      flex: 0 0 auto;
+      margin: 0 0 var(--note-gap);
+      color: #555;
+      font: italic var(--note-size)/1.35 var(--quote-font);
+      text-align: center;
+    }
+    .quote {
+      flex: 0 0 auto;
+      height: 11%;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1% 8% 1%;
+      color: #222;
+      font: italic var(--quote-size)/1.45 var(--quote-font);
+      text-align: center;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+    @media (max-width: 820px) {
+      main { padding: 30px 18px 44px; }
+      .workspace { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .masthead { padding: 15px 18px; }
+      .masthead-note { display: none; }
+      main { padding: 25px 12px 36px; }
+      .controls { padding: 18px; }
+      .screen-sheet-wrap { padding: 10px; }
+      .page { width: min(100%, 720px); }
+      .field-grid { gap: 8px; }
+    }
+    @media print {
+      @page { size: A4 portrait; margin: 0; }
+      html, body {
+        width: var(--page-width);
+        height: var(--page-height);
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        background: #fff !important;
+      }
+      body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body * { visibility: hidden !important; }
+      .page, .page * { visibility: visible !important; }
+      .page {
+        position: fixed !important;
+        inset: 0 auto auto 0 !important;
+        width: var(--page-width) !important;
+        height: var(--page-height) !important;
+        max-width: none !important;
+        min-width: 0 !important;
+        aspect-ratio: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        box-shadow: none !important;
+        background: #fff !important;
+      }
+      .page-heading { height: 11%; padding: 2% 7% 0; }
+      .page-title { font-size: var(--print-title-size) !important; line-height: 1.08; }
+      .grid-frame { padding: 0 4.3%; }
+      .grid-heading, .year-row { grid-template-columns: var(--print-side-width) var(--print-strip-width) var(--print-side-width); column-gap: var(--print-column-gap); }
+      .grid-heading { margin-bottom: var(--print-heading-gap); font-size: var(--print-heading-size); }
+      .life-grid { gap: var(--print-space); }
+      .year-row { height: var(--print-cell); }
+      .year-row.decade { margin-top: var(--print-decade-gap); }
+      .row-marker { font-size: var(--print-label-size); }
+      .week-strip { gap: var(--print-space); width: var(--print-strip-width); }
+      .week {
+        flex-basis: var(--print-cell);
+        width: var(--print-cell);
+        height: var(--print-cell);
+        border-width: var(--print-border);
+      }
+      .week:nth-child(26) { margin-right: var(--print-mid-gap); }
+      .quote { height: 11%; padding: 1% 8%; font-size: var(--print-quote-size); }
+      .empty-note { margin-bottom: var(--print-note-gap); font-size: var(--print-note-size); }
+    }
+  </style>
+  <style id="dynamic-page-style">@page { size: A4 portrait; margin: 0; }</style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">m</span><span>Memento Mori</span></div>
+      <div class="masthead-note">A quiet reminder to make your weeks count</div>
+    </div>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="app-heading">
+      <p class="eyebrow">A life in weeks</p>
+      <h1 id="app-heading">Time, made visible.</h1>
+      <p>One square for every week. Shape a personal keepsake, then print it as a reminder of the life still yours to live.</p>
+    </section>
+    <div class="workspace">
+      <form class="controls" id="settings-form" aria-label="Life calendar settings">
+        <h2 class="section-heading">Make it yours</h2>
+        <div class="field">
+          <label for="birth-date">Date of birth</label>
+          <input id="birth-date" name="birth-date" type="date" required>
+          <span class="field-hint">Completed weeks are filled in black.</span>
+        </div>
+        <div class="field">
+          <div class="range-line"><label for="life-years">Life expectancy</label><output class="range-value" id="life-years-output" for="life-years">80 years</output></div>
+          <input id="life-years" name="life-years" type="range" min="60" max="100" step="1" value="80">
+          <div class="range-limits" aria-hidden="true"><span>60 years</span><span>100 years</span></div>
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label for="paper-size">Paper size</label>
+            <select id="paper-size" name="paper-size">
+              <option value="A4">A4 · 210 × 297 mm</option>
+              <option value="A3">A3 · 297 × 420 mm</option>
+              <option value="A2">A2 · 420 × 594 mm</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="header-font">Header font</label>
+            <select id="header-font" name="header-font">
+              <option value="cormorant">Cormorant Garamond</option>
+              <option value="playfair">Playfair Display</option>
+              <option value="lora">Lora</option>
+              <option value="libre">Libre Baskerville</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="quote-font">Quote font</label>
+          <select id="quote-font" name="quote-font">
+            <option value="libre">Libre Baskerville</option>
+            <option value="lora">Lora</option>
+            <option value="cormorant">Cormorant Garamond</option>
+            <option value="playfair">Playfair Display</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="title-text">Poster title</label>
+          <input id="title-text" name="title-text" type="text" maxlength="80" value="MEMENTO MORI">
+        </div>
+        <div class="field">
+          <label for="quote-text">Quote beneath the grid</label>
+          <textarea id="quote-text" name="quote-text" maxlength="500">It is not that we have a short time to live, but that we waste a lot of it. Life is long enough, and a sufficiently generous amount has been given to us for the highest achievements if it were all well invested. — Seneca.</textarea>
+        </div>
+        <hr class="control-divider">
+        <div class="field">
+          <div class="range-line"><label for="midpoint-gap">Midyear gap</label><output class="range-value" id="midpoint-gap-output" for="midpoint-gap">1.00 × square</output></div>
+          <input id="midpoint-gap" type="range" min="0" max="3" step=".25" value="1">
+          <div class="range-limits" aria-hidden="true"><span>0 ×</span><span>3 × square width</span></div>
+        </div>
+        <div class="field">
+          <div class="range-line"><label for="decade-gap">Decade gap</label><output class="range-value" id="decade-gap-output" for="decade-gap">1.00 × square</output></div>
+          <input id="decade-gap" type="range" min="0" max="3" step=".25" value="1">
+          <div class="range-limits" aria-hidden="true"><span>0 ×</span><span>3 × square height</span></div>
+        </div>
+        <div class="field">
+          <div class="range-line"><label for="border-thickness">Border thickness</label><output class="range-value" id="border-thickness-output" for="border-thickness">1.0 px</output></div>
+          <input id="border-thickness" type="range" min=".5" max="2" step=".1" value="1">
+          <div class="range-limits" aria-hidden="true"><span>0.5 px</span><span>2 px</span></div>
+        </div>
+        <div class="field">
+          <div class="range-line"><label for="square-spacing">Square spacing</label><output class="range-value" id="square-spacing-output" for="square-spacing">0.20 × square</output></div>
+          <input id="square-spacing" type="range" min="0" max="1" step=".05" value=".2">
+          <div class="range-limits" aria-hidden="true"><span>0 ×</span><span>1 × square</span></div>
+        </div>
+        <div class="actions"><button class="button" type="button" id="print-button">Print / Save as PDF</button></div>
+      </form>
+
+      <section class="preview-panel" aria-label="Live calendar preview">
+        <div class="preview-bar"><h2 class="preview-title">Print preview</h2><span class="preview-size" id="preview-size">A4 · 210 × 297 mm</span></div>
+        <div class="stats" aria-label="Life in weeks totals">
+          <div class="stat"><span class="stat-value" id="weeks-lived">—</span><span class="stat-label">Weeks lived</span></div>
+          <div class="stat"><span class="stat-value" id="weeks-left">4,160</span><span class="stat-label">Weeks remaining</span></div>
+          <div class="stat"><span class="stat-value" id="years-left">80</span><span class="stat-label">Years remaining</span></div>
+        </div>
+        <div class="screen-sheet-wrap">
+          <article class="page" id="print-page" aria-label="Printable life in weeks poster">
+            <header class="page-heading"><h2 class="page-title" id="preview-print-title">MEMENTO MORI</h2></header>
+            <section class="grid-frame" aria-label="Life calendar">
+              <p class="empty-note" id="empty-note" hidden>Add your date of birth to mark the weeks you have lived.</p>
+              <div class="grid-heading" aria-hidden="true"><span></span><span class="week-heading"><span>Week 1</span><span>Week 52</span></span><span>Age</span></div>
+              <div class="life-grid" id="life-grid" role="img" aria-label="Life calendar grid: 80 years, 4,160 weeks total."></div>
+            </section>
+            <p class="quote" id="preview-quote"></p>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script>
+    (() => {
+      "use strict";
+      const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+      const papers = {
+        A4: { width: 210, height: 297 },
+        A3: { width: 297, height: 420 },
+        A2: { width: 420, height: 594 }
+      };
+      const families = {
+        cormorant: '"Cormorant Garamond", "Times New Roman", serif',
+        libre: '"Libre Baskerville", Georgia, serif',
+        lora: '"Lora", Georgia, serif',
+        playfair: '"Playfair Display", Georgia, serif'
+      };
+      const $ = id => document.getElementById(id);
+      const el = {
+        birth: $("birth-date"), years: $("life-years"), paper: $("paper-size"),
+        headerFont: $("header-font"), quoteFont: $("quote-font"),
+        title: $("title-text"), quote: $("quote-text"), midpoint: $("midpoint-gap"),
+        decade: $("decade-gap"), border: $("border-thickness"), spacing: $("square-spacing"),
+        page: $("print-page"), grid: $("life-grid"), printTitle: $("preview-print-title"),
+        printQuote: $("preview-quote"), empty: $("empty-note"), previewSize: $("preview-size"),
+        weeksLived: $("weeks-lived"), weeksLeft: $("weeks-left"), yearsLeft: $("years-left"),
+        style: $("dynamic-page-style"), button: $("print-button"), form: $("settings-form")
+      };
+      const numberFormat = new Intl.NumberFormat();
+
+      function dateValue(date) {
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+      }
+      function defaultBirthDate() {
+        const now = new Date();
+        const year = now.getFullYear() - 30;
+        const month = now.getMonth();
+        const day = Math.min(now.getDate(), new Date(year, month + 1, 0).getDate());
+        return dateValue(new Date(year, month, day));
+      }
+      function parseDate(value) {
+        if (!value) return null;
+        const parts = value.split("-").map(Number);
+        if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+        const parsed = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+        if (parsed.getUTCFullYear() !== parts[0] || parsed.getUTCMonth() !== parts[1] - 1 || parsed.getUTCDate() !== parts[2]) return null;
+        return parsed;
+      }
+      function setRangeText(id, text) {
+        $(id).textContent = text;
+      }
+      function renderGrid(years, livedWeeks, cellMm, ratios) {
+        const fragment = document.createDocumentFragment();
+        const totalWeeks = years * 52;
+        const gapRatio = Number(el.spacing.value);
+        for (let year = 0; year < years; year += 1) {
+          const row = document.createElement("div");
+          row.className = "year-row";
+          if (year > 0 && year % 10 === 0) row.classList.add("decade");
+          const yearNumber = year + 1;
+          const spacer = document.createElement("span");
+          spacer.setAttribute("aria-hidden", "true");
+          const strip = document.createElement("span");
+          strip.className = "week-strip";
+          strip.setAttribute("aria-hidden", "true");
+          for (let week = 0; week < 52; week += 1) {
+            const index = year * 52 + week;
+            const square = document.createElement("span");
+            square.className = "week";
+            if (livedWeeks !== null && index < livedWeeks) square.classList.add("lived");
+            strip.appendChild(square);
+          }
+          const marker = document.createElement("span");
+          marker.className = "row-marker";
+          marker.setAttribute("aria-hidden", "true");
+          if (yearNumber % 5 === 0) marker.textContent = String(yearNumber);
+          row.append(spacer, strip, marker);
+          fragment.appendChild(row);
+        }
+        el.grid.replaceChildren(fragment);
+        el.grid.setAttribute("aria-label",
+          `Life calendar grid: ${years} years, ${numberFormat.format(totalWeeks)} weeks total` +
+          (livedWeeks === null ? ", date of birth not set." :
+            `, ${numberFormat.format(Math.min(livedWeeks, totalWeeks))} completed weeks filled black.`));
+        const screenCell = cellMm * el.page.clientWidth / papers[el.paper.value].width;
+        el.page.style.setProperty("--strip-width", `${(screenCell * (52 + 51 * gapRatio + ratios.midpoint)).toFixed(3)}px`);
+      }
+      function layout(years, paper) {
+        el.page.style.aspectRatio = `${paper.width} / ${paper.height}`;
+        const scale = paper.width / papers.A4.width;
+        const midpointRatio = Number(el.midpoint.value);
+        const decadeRatio = Number(el.decade.value);
+        const spacingRatio = Number(el.spacing.value);
+        const cellWidthFactor = 52 + 51 * spacingRatio + midpointRatio;
+        const rowsHeightFactor = years + (years - 1) * spacingRatio + Math.floor((years - 1) / 10) * decadeRatio;
+        const sideWidth = 5 * scale;
+        const columnGap = 2 * scale;
+        const contentWidth = paper.width * (1 - 2 * .043) - 2 * (sideWidth + columnGap);
+        const pxPerMm = el.page.clientWidth / paper.width;
+        const setScaledSize = (name, mm) => {
+          el.page.style.setProperty(`--${name}`, `${(mm * pxPerMm).toFixed(3)}px`);
+          el.page.style.setProperty(`--print-${name}`, `${mm.toFixed(3)}mm`);
+        };
+        setScaledSize("side-width", sideWidth);
+        setScaledSize("column-gap", columnGap);
+        setScaledSize("heading-gap", 1.5 * scale);
+        setScaledSize("heading-size", 5 * 25.4 / 72 * scale);
+        setScaledSize("note-gap", 2 * scale);
+        setScaledSize("note-size", 7 * 25.4 / 72 * scale);
+        el.page.style.setProperty("--screen-label-size", `${(6.5 * 25.4 / 72 * scale * pxPerMm).toFixed(3)}px`);
+        el.page.style.setProperty("--print-label-size", `${(6.5 * 25.4 / 72 * scale).toFixed(3)}mm`);
+        const titleSizeMm = 28 * 25.4 / 72 * scale;
+        const quoteSizeMm = 9 * 25.4 / 72 * scale;
+        setScaledSize("screen-title-size", titleSizeMm);
+        el.page.style.setProperty("--print-title-size", `${titleSizeMm.toFixed(3)}mm`);
+        setScaledSize("quote-size", quoteSizeMm);
+        fitText(el.printTitle, el.printTitle.parentElement, "screen-title-size", "print-title-size", titleSizeMm, pxPerMm);
+        fitText(el.printQuote, el.printQuote, "quote-size", "print-quote-size", quoteSizeMm, pxPerMm);
+        const frame = el.page.querySelector(".grid-frame");
+        const gridHeading = el.page.querySelector(".grid-heading");
+        const noteStyle = getComputedStyle(el.empty);
+        const noteBottomMargin = el.empty.hidden ? 0 : parseFloat(noteStyle.marginBottom) || 0;
+        const availableHeight = Math.max(0, frame.clientHeight -
+          gridHeading.getBoundingClientRect().height -
+          (parseFloat(getComputedStyle(gridHeading).marginBottom) || 0) -
+          (el.empty.hidden ? 0 : el.empty.getBoundingClientRect().height + noteBottomMargin));
+        const cellMm = Math.max(.3 * scale, Math.min(4.2 * scale, contentWidth / cellWidthFactor, availableHeight / pxPerMm / rowsHeightFactor));
+        const spaceMm = cellMm * spacingRatio;
+        const midpointMm = cellMm * midpointRatio;
+        const decadeMm = cellMm * decadeRatio;
+        const borderMm = Number(el.border.value) * 25.4 / 96 * scale;
+        el.page.style.setProperty("--page-width", `${paper.width}mm`);
+        el.page.style.setProperty("--page-height", `${paper.height}mm`);
+        document.documentElement.style.setProperty("--page-width", `${paper.width}mm`);
+        document.documentElement.style.setProperty("--page-height", `${paper.height}mm`);
+        el.page.style.setProperty("--print-cell", `${cellMm.toFixed(3)}mm`);
+        el.page.style.setProperty("--print-strip-width", `${(cellMm * cellWidthFactor).toFixed(3)}mm`);
+        el.page.style.setProperty("--print-space", `${spaceMm.toFixed(3)}mm`);
+        el.page.style.setProperty("--print-mid-gap", `${midpointMm.toFixed(3)}mm`);
+        el.page.style.setProperty("--print-decade-gap", `${decadeMm.toFixed(3)}mm`);
+        el.page.style.setProperty("--print-border", `${borderMm.toFixed(3)}mm`);
+        const screenCell = cellMm * pxPerMm;
+        el.page.style.setProperty("--cell", `${screenCell.toFixed(3)}px`);
+        el.page.style.setProperty("--screen-space", `${(spaceMm * pxPerMm).toFixed(3)}px`);
+        el.page.style.setProperty("--screen-row-space", `${(spaceMm * pxPerMm).toFixed(3)}px`);
+        el.page.style.setProperty("--screen-mid-gap", `${(midpointMm * pxPerMm).toFixed(3)}px`);
+        el.page.style.setProperty("--screen-decade-gap", `${(decadeMm * pxPerMm).toFixed(3)}px`);
+        el.page.style.setProperty("--screen-border", `${(borderMm * pxPerMm).toFixed(3)}px`);
+        el.style.textContent = `@page { size: ${paper.width}mm ${paper.height}mm; margin: 0; }`;
+        el.previewSize.textContent = `${el.paper.value} · ${paper.width} × ${paper.height} mm`;
+        return { cellMm, ratios: { midpoint: midpointRatio, decade: decadeRatio } };
+      }
+      function fitText(text, box, screenProperty, printProperty, maxMm, pxPerMm) {
+        const style = getComputedStyle(box);
+        const availableHeight = box.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+        const availableWidth = box.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        const lines = text === el.printQuote ? text.textContent.split("\n").length : 1;
+        let size = Math.min(maxMm, availableHeight / (lines * 1.45 * pxPerMm));
+        for (let i = 0; i < 80; i += 1) {
+          el.page.style.setProperty(`--${screenProperty}`, `${(size * pxPerMm).toFixed(3)}px`);
+          el.page.style.setProperty(`--${printProperty}`, `${size.toFixed(3)}mm`);
+          const range = document.createRange();
+          range.selectNodeContents(text);
+          const bounds = range.getBoundingClientRect();
+          if (bounds.height <= availableHeight && bounds.width <= availableWidth) break;
+          size *= .9;
+        }
+      }
+      function fitPreviewGrid() {
+        const frame = el.page.querySelector(".grid-frame");
+        const heading = el.page.querySelector(".grid-heading");
+        const rows = Array.from(el.grid.children);
+        const noteSpace = el.empty.hidden ? 0 :
+          el.empty.getBoundingClientRect().height + (parseFloat(getComputedStyle(el.empty).marginBottom) || 0);
+        const available = frame.clientHeight - heading.getBoundingClientRect().height -
+          (parseFloat(getComputedStyle(heading).marginBottom) || 0) - noteSpace;
+        const rowHeights = rows.reduce((sum, row) => sum + row.getBoundingClientRect().height, 0);
+        const excessGaps = el.grid.getBoundingClientRect().height - rowHeights;
+        if (el.grid.getBoundingClientRect().height > available && excessGaps > 0) {
+          const factor = Math.max(0, (available - rowHeights - .5) / excessGaps);
+          const rowSpace = parseFloat(el.page.style.getPropertyValue("--screen-row-space")) || 0;
+          const decadeSpace = parseFloat(el.page.style.getPropertyValue("--screen-decade-gap")) || 0;
+          el.page.style.setProperty("--screen-row-space", `${(rowSpace * factor).toFixed(3)}px`);
+          el.page.style.setProperty("--screen-decade-gap", `${(decadeSpace * factor).toFixed(3)}px`);
+        }
+      }
+      function render() {
+        const years = Number(el.years.value);
+        const paper = papers[el.paper.value];
+        const birthDate = parseDate(el.birth.value);
+        const now = new Date();
+        const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+        const lived = birthDate ? Math.max(0, Math.floor((todayUtc - birthDate.getTime()) / WEEK_MS)) : null;
+        const totalWeeks = years * 52;
+        el.printTitle.textContent = el.title.value.trim() || "MEMENTO MORI";
+        el.printQuote.textContent = el.quote.value.trim();
+        el.empty.hidden = birthDate !== null;
+        el.page.style.setProperty("--header-font", families[el.headerFont.value]);
+        el.page.style.setProperty("--quote-font", families[el.quoteFont.value]);
+        const { cellMm, ratios } = layout(years, paper);
+        el.weeksLived.textContent = lived === null ? "—" : numberFormat.format(Math.min(lived, totalWeeks));
+        el.weeksLeft.textContent = numberFormat.format(lived === null ? totalWeeks : Math.max(0, totalWeeks - lived));
+        el.yearsLeft.textContent = String(lived === null ? years : Math.max(0, Math.ceil(years - lived / 52)));
+        renderGrid(years, lived, cellMm, ratios);
+        fitPreviewGrid();
+        setRangeText("life-years-output", `${years} years`);
+        setRangeText("midpoint-gap-output", `${Number(el.midpoint.value).toFixed(2)} × square`);
+        setRangeText("decade-gap-output", `${Number(el.decade.value).toFixed(2)} × square`);
+        setRangeText("border-thickness-output", `${Number(el.border.value).toFixed(1)} px`);
+        setRangeText("square-spacing-output", `${Number(el.spacing.value).toFixed(2)} × square`);
+        document.title = el.title.value.trim() || "MEMENTO MORI";
+      }
+
+      el.birth.value = defaultBirthDate();
+      el.form.addEventListener("input", render);
+      el.form.addEventListener("change", render);
+      el.button.addEventListener("click", () => { render(); window.print(); });
+      window.addEventListener("beforeprint", render);
+      window.addEventListener("resize", render);
+      render();
+      document.fonts.ready.then(render);
+    })();
+  </script>
+</body>
+</html>
