@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
 <meta name="google-site-verification" content="Ag6kLdgDqtLVftKd-VTKi3ZNGk2jKtSr4HvhkZIRckw">
 <title>Life in Weeks Poster Generator | Memento Mori</title>
 <meta name="description" content="Create a printable life in weeks poster. Customize your age, lifespan, quote, paper size, and design, then print your Memento Mori calendar.">
@@ -11,8 +12,8 @@
 <meta property="og:description" content="Create and print a personalized life in weeks poster with your own quote, paper size, and design.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261211-11">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" referrerpolicy="no-referrer">
+<link rel="stylesheet" href="styles.css?v=20261211-13">
 <style id="pageRule">@page { size: 210mm 297mm; margin: 0; }</style>
 </head>
 <body>
@@ -130,6 +131,10 @@
   </details>
 
   <div class="spacer"></div>
+  <div class="share-control">
+    <button id="copyLink" type="button">Copy link to these settings</button>
+    <p id="copyStatus" role="status" aria-live="polite"></p>
+  </div>
   <a class="info-link" id="aboutLink" href="about.html" aria-haspopup="dialog">About life in weeks</a>
   <button id="privacySettings" type="button" aria-controls="analyticsConsent">Privacy settings</button>
   <button id="print" type="button">
@@ -163,11 +168,13 @@
     <li>Choose Print Poster and select the matching paper size in your print dialog.</li>
   </ol>
   <p>The preview can be zoomed and shown with a frame. Neither the zoom nor the frame appears on the printed poster.</p>
+  <h3>Share a pure poster view</h3>
+  <p>Use <a href="?age=35&amp;life=90&amp;view=poster"><code>?age=35&amp;life=90&amp;view=poster</code></a> to open only the poster preview. Arbitrary poster options may be combined in the query. To restore editing, remove <code>view=poster</code>, change it to <code>view=editor</code>, or press Escape while the poster view is open.</p>
 </dialog>
 
 <section id="analyticsConsent" class="consent" aria-labelledby="consentTitle" hidden>
   <h2 id="consentTitle">Analytics preferences</h2>
-  <p>May we use Google Analytics and Google Tag Manager to understand visits? They can use cookies and send usage data to Google. Your poster settings stay in your browser. You can change your choice in Privacy settings.</p>
+  <p>May we use Google Analytics and Google Tag Manager to understand visits? They can use cookies and send usage data to Google. Their scripts run in an isolated, sandboxed frame that receives only the page origin and path, never poster settings in the query or fragment.</p>
   <p>This site also requests fonts from Google, even if analytics is rejected.</p>
   <p><a href="https://policies.google.com/privacy">Google's privacy policy</a></p>
   <p id="consentError" role="alert" hidden>Could not save your preference. Analytics remains disabled; check your browser's storage settings.</p>
@@ -197,10 +204,10 @@
     <output id="zoomLevel" aria-live="polite">100%</output>
     <button id="zoomIn" type="button" aria-label="Zoom in">+</button>
   </div>
-  <span class="site-version">v2026.12.11.1</span>
+  <span class="site-version">v2026.12.11.2</span>
 </div>
 
-<script src="app.js?v=20261211-4"></script>
-<script src="analytics.js?v=20261211-2"></script>
+<script src="app.js?v=20261211-13"></script>
+<script src="analytics.js?v=20261211-4"></script>
 </body>
 </html>
