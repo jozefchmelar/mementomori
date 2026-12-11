@@ -80,6 +80,7 @@ details[open] summary::after { content: "–"; }
   box-shadow: 0 0 0 10px var(--side);
 }
 #print:hover { background: #222; }
+.info-link { color: var(--muted); font-size: 12px; }
 #privacySettings {
   font: inherit; color: var(--muted); background: transparent; border: 0;
   padding: 0; text-align: left; text-decoration: underline; cursor: pointer;
