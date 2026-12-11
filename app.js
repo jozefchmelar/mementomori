@@ -5,6 +5,7 @@
   var MM = 96 / 25.4;
   var $ = function (id) { return document.getElementById(id); };
   var S = { paper: 'A4', shape: 'square', fill: 'solid' };
+  var zoom = 1, MIN_ZOOM = 0.25, MAX_ZOOM = 4;
 
   var poster = $('poster'), box = $('sheetBox'), grid = $('grid'), wrap = $('gridWrap');
   var head = $('head'), foot = $('foot'), title = $('title'), quote = $('quote'), author = $('author'), labels = $('labels');
@@ -29,7 +30,7 @@
   $('ageNum').addEventListener('input', function () { var v = clampAge(parseFloat(this.value)); $('age').value = v; render(); });
   $('ageNum').addEventListener('blur', function () { this.value = $('age').value; });
 
-  ['titleFont', 'quoteFont', 'quoteSize', 'life', 'spread', 'size', 'stroke', 'midGap', 'decGap',
+  ['titleFont', 'quoteFont', 'quoteSize', 'pagePadding', 'life', 'spread', 'size', 'stroke', 'midGap', 'decGap',
    'weekLabels', 'ageMarks', 'markerSize', 'titleText', 'quoteText', 'authorText'].forEach(function (id) {
     $(id).addEventListener('input', render);
     $(id).addEventListener('change', render);
@@ -65,6 +66,7 @@
   function render() {
     var dim = PAPER[S.paper], W = dim[0], H = dim[1], k = W / 210;
     var age = clampAge(num('age')), years = Math.round(num('life'));
+    var pagePadding = num('pagePadding') * k;
     var spread = num('spread'), boxScale = num('size'), stroke = num('stroke');
     var midMul = num('midGap'), decMul = num('decGap');
     var marks = $('ageMarks').checked, showLabels = $('weekLabels').checked;
@@ -78,6 +80,7 @@
     setOut('midGap', midMul.toFixed(1) + '×');
     setOut('decGap', decMul.toFixed(1) + '×');
     setOut('quoteSize', num('quoteSize').toFixed(1));
+    setOut('pagePadding', num('pagePadding').toFixed(1) + ' mm');
     setOut('markerSize', num('markerSize').toFixed(1) + ' mm');
 
     document.documentElement.style.setProperty('--W', W + 'mm');
@@ -85,6 +88,7 @@
     $('pageRule').textContent = '@page { size: ' + W + 'mm ' + H + 'mm; margin: 0; }';
     poster.style.width = W + 'mm';
     poster.style.height = H + 'mm';
+    poster.style.padding = pagePadding + 'mm';
 
     // Text blocks
     title.textContent = $('titleText').value;
@@ -95,7 +99,7 @@
     quote.style.fontFamily = FONTS[$('quoteFont').value];
     quote.style.fontSize = (num('quoteSize') * k) + 'mm';
     quote.style.lineHeight = '1.45';
-    quote.style.maxWidth = (0.72 * W) + 'mm';
+    quote.style.maxWidth = (0.84 * W) + 'mm';
     quote.style.margin = '0 auto';
     author.textContent = $('authorText').value;
     author.style.fontSize = (2.6 * k) + 'mm';
@@ -109,11 +113,11 @@
 
     // Fit the grid between header and footer
     var headH = head.offsetHeight / MM, footH = foot.offsetHeight / MM;
-    var availH = H - headH - footH - labelH;
+    var availH = H - 2 * pagePadding - headH - footH - labelH;
     // Reserve room for the markers as well as a small page margin.
     var markerGap = 0.8 * k;
     var markerReserve = marks ? markerGap + 3 * ageFont : 0;
-    var availW = 0.92 * W - markerReserve - 0.5;
+    var availW = 0.92 * (W - 2 * pagePadding) - markerReserve - 0.5;
     var decades = Math.floor((years - 1) / 10);
     // Boxes can outgrow 100% by eating into the spacing; keep a hairline gap.
     var sizeRatio = Math.min(boxScale, 1 + spread - 0.06);
@@ -142,17 +146,33 @@
       a.style.marginLeft = markerGap + 'mm';
     });
 
-    // Preview scaling
-    var m = $('sheetBox').parentElement;
-    var availPxW = m.clientWidth - 72, availPxH = m.clientHeight - 72;
-    var sc = Math.min(availPxW / (W * MM), availPxH / (H * MM), 1.6);
-    sc = Math.max(sc, 0.1);
-    if (window.matchMedia('print').matches) sc = 1;
-    box.style.width = (W * MM * sc) + 'px';
-    box.style.height = (H * MM * sc) + 'px';
-    poster.style.transform = 'scale(' + sc + ')';
+    scalePreview();
   }
 
+  function scalePreview() {
+    var dim = PAPER[S.paper], W = dim[0], H = dim[1];
+    var m = box.parentElement;
+    var framed = $('previewFrame').checked && !window.matchMedia('print').matches;
+    var frameMm = framed ? W * 0.025 : 0;
+    var availPxW = m.clientWidth - 72, availPxH = m.clientHeight - 72;
+    var sc = Math.min(availPxW / ((W + 2 * frameMm) * MM), availPxH / ((H + 2 * frameMm) * MM), 1.6);
+    sc = Math.max(sc, 0.1) * zoom;
+    if (window.matchMedia('print').matches) sc = 1;
+    var framePx = frameMm * MM * sc;
+    box.classList.toggle('framed', framed);
+    box.style.setProperty('--frame-width', framePx + 'px');
+    box.style.width = (W * MM * sc + 2 * framePx) + 'px';
+    box.style.height = (H * MM * sc + 2 * framePx) + 'px';
+    poster.style.transform = 'scale(' + sc + ')';
+    $('zoomLevel').textContent = Math.round(zoom * 100) + '%';
+    $('zoomOut').disabled = zoom <= MIN_ZOOM;
+    $('zoomIn').disabled = zoom >= MAX_ZOOM;
+  }
+
+  $('zoomOut').addEventListener('click', function () { zoom = Math.max(MIN_ZOOM, zoom / 1.25); scalePreview(); });
+  $('zoomIn').addEventListener('click', function () { zoom = Math.min(MAX_ZOOM, zoom * 1.25); scalePreview(); });
+  $('zoomFit').addEventListener('click', function () { zoom = 1; scalePreview(); });
+  $('previewFrame').addEventListener('change', scalePreview);
   $('print').addEventListener('click', function () { window.print(); });
   window.addEventListener('resize', render);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
