@@ -101,7 +101,7 @@
     quote.style.lineHeight = '1.45';
     quote.style.maxWidth = (0.84 * W) + 'mm';
     quote.style.margin = '0 auto';
-    author.textContent = $('authorText').value ? '\u2014 ' + $('authorText').value.trim().replace(/^[\u2014-]\s*/, '') : '';
+    author.textContent = $('authorText').value;
     author.style.fontSize = (2.6 * k) + 'mm';
     author.style.marginTop = (3.5 * k) + 'mm';
     foot.style.padding = (0.012 * H) + 'mm 0 0';
