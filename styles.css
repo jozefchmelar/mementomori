@@ -195,9 +195,11 @@ main { width: 100%; height: 100%; overflow: auto; display: grid; place-items: ce
 .c.f.dot { background-color: #fff; background-image: radial-gradient(circle, #000 0 38%, transparent 42%); }
 .c.round { border-radius: 22%; }
 .age { position: absolute; top: 100%; left: 100%; transform: translateY(-100%); margin-left: .8mm; font-family: var(--f-inter); font-variant-numeric: tabular-nums; line-height: 1; color: #666; }
+.grid-vector { position: absolute; left: 0; overflow: visible; pointer-events: none; }
+#grid .c { visibility: hidden; }
 .grid-preview { position: absolute; inset: 0; pointer-events: none; }
 .grid-preview canvas { position: absolute; display: block; image-rendering: pixelated; }
-@media screen { .has-grid-preview #grid .c { visibility: hidden; } }
+@media screen { .has-grid-preview .grid-vector { visibility: hidden; } }
 #foot { width: 100%; text-align: center; flex: none; margin-top: auto; }
 #quote { margin: 0; font-style: italic; text-wrap: balance; }
 #author { margin: 0; font-family: var(--f-inter); letter-spacing: .06em; color: #666; }

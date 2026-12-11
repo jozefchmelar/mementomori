@@ -38,7 +38,7 @@ select Fit to return to the fitted view. Zoom, frame state, and every other
 setting update the current URL with `history.replaceState`, so ordinary edits
 do not create navigation entries. Zoom does not affect printing.
 The preview aligns boxes to screen pixels for consistent rendering; at very
-small zoom levels it falls back to the original grid.
+small zoom levels it falls back to the same vector grid used for printing.
 The Preview frame switch at the top right shows or hides a black frame on
 screen only. Page margin sets the space around the poster content; its A4
 value scales proportionally for larger paper and applies to printing too.

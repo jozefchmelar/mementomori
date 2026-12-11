@@ -300,4 +300,23 @@ describe('URL-backed poster', () => {
     expect(window.document.querySelectorAll('#grid .row')).toHaveLength(83);
     expect(window.document.querySelectorAll('#grid .c')).toHaveLength(83 * 52);
   });
+
+  it('draws every printable cell with the same square vector dimensions', () => {
+    const { window } = loadApp('?age=2&life=40&shape=round&fill=dot&weekLabels=1');
+    const vector = window.document.querySelector('.grid-vector');
+    const [fills, dots, outlines] = vector.querySelectorAll(':scope > path');
+    const cells = outlines.getAttribute('d').split('M ').slice(1);
+    expect(cells).toHaveLength(40 * 52);
+    const coordinates = cells.map(cell => cell.match(/^([^ ]+) ([^ ]+) (.*)$/));
+    const shape = coordinates[0][3].trim();
+    expect(shape).toContain(' q ');
+    expect(coordinates.every(cell => cell[3].trim() === shape)).toBe(true);
+    expect(fills.getAttribute('d')).toBe('');
+    expect(dots.getAttribute('d').split('M ')).toHaveLength(2 * 52 + 1);
+    const cellX = col => Number(coordinates[col][1]);
+    expect(cellX(26) - cellX(25)).toBeGreaterThan(cellX(1) - cellX(0));
+    const rowY = row => Number(coordinates[row * 52][2]);
+    expect(rowY(10) - rowY(9)).toBeGreaterThan(rowY(1) - rowY(0));
+    expect(vector.style.top).not.toBe('0mm');
+  });
 });
