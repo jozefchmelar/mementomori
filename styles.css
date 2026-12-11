@@ -81,6 +81,21 @@ details[open] summary::after { content: "–"; }
 }
 #print:hover { background: #222; }
 .info-link { color: var(--muted); font-size: 12px; }
+#aboutDialog {
+  width: min(620px, calc(100% - 32px)); max-height: calc(100% - 32px);
+  padding: 28px; border: 1px solid var(--line); border-radius: 12px;
+  color: var(--ink); background: #fff; font: 14px/1.6 var(--ui);
+  box-shadow: 0 10px 40px rgba(0,0,0,.2);
+}
+#aboutDialog::backdrop { background: rgba(0,0,0,.4); }
+#aboutDialog h2 { margin: 0 30px 16px 0; font-size: 20px; line-height: 1.3; }
+#aboutDialog h3 { margin: 20px 0 8px; font-size: 15px; }
+#aboutDialog p { margin: 8px 0; }
+#aboutDialog ol { padding-left: 20px; }
+.about-close {
+  float: right; border: 0; padding: 0 4px; background: transparent;
+  color: var(--muted); font: 24px/1 var(--ui); cursor: pointer;
+}
 #privacySettings {
   font: inherit; color: var(--muted); background: transparent; border: 0;
   padding: 0; text-align: left; text-decoration: underline; cursor: pointer;
@@ -173,7 +188,7 @@ main { width: 100%; height: 100%; overflow: auto; display: grid; place-items: ce
   html, body { height: auto; background: #fff; display: block; margin: 0; }
   aside { display: none !important; }
   .preview { height: auto; }
-  .zoom-controls, .frame-control, .consent { display: none !important; }
+  .zoom-controls, .frame-control, .consent, #aboutDialog { display: none !important; }
   main { display: block; overflow: visible; height: auto; padding: 0; }
   #sheetBox { width: var(--W) !important; height: var(--H) !important; overflow: hidden; page-break-after: avoid; break-after: avoid; }
   #sheetBox.framed { box-shadow: none; }

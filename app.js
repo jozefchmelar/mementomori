@@ -172,6 +172,12 @@
   $('zoomIn').addEventListener('click', function () { zoom = Math.min(MAX_ZOOM, zoom * 1.25); scalePreview(); });
   $('zoomFit').addEventListener('click', function () { zoom = 1; scalePreview(); });
   $('previewFrame').addEventListener('change', scalePreview);
+  $('aboutLink').addEventListener('click', function (event) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+        typeof $('aboutDialog').showModal !== 'function') return;
+    event.preventDefault();
+    $('aboutDialog').showModal();
+  });
   $('print').addEventListener('click', function () { window.print(); });
   window.addEventListener('resize', render);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);

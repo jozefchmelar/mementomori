@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261211-4">
+<link rel="stylesheet" href="styles.css?v=20261211-5">
 <style id="pageRule">@page { size: 210mm 297mm; margin: 0; }</style>
 </head>
 <body>
@@ -130,10 +130,31 @@
   </details>
 
   <div class="spacer"></div>
-  <a class="info-link" href="about.html" target="_blank" rel="noopener">About life in weeks (opens in a new tab)</a>
+  <a class="info-link" id="aboutLink" href="about.html" aria-haspopup="dialog">About life in weeks</a>
   <button id="privacySettings" type="button" aria-controls="analyticsConsent">Privacy settings</button>
   <button id="print" type="button">Print Poster</button>
 </aside>
+
+<dialog id="aboutDialog" aria-labelledby="aboutTitle">
+  <form method="dialog"><button class="about-close" aria-label="Close about dialog" autofocus>×</button></form>
+  <h2 id="aboutTitle">What is a life in weeks poster?</h2>
+  <p>A life in weeks poster is a calendar that represents a lifetime as a grid. Each row represents a year and each box represents one week. Filled boxes show the years you have lived; empty boxes represent the weeks remaining in the lifespan you choose.</p>
+  <p>For example, an 80-year poster has 80 rows of 52 boxes, or 4,160 weeks. This is a simple visualization, not a prediction of how long anyone will live. The current age is rounded to whole years rather than calculated from a birthday.</p>
+  <h3>Why Memento Mori?</h3>
+  <p>Memento mori is Latin for “remember that you will die.” A life in weeks calendar is a visual reminder that time is finite and can be used to reflect on what matters to you.</p>
+  <h3>What is Stoicism?</h3>
+  <p>Stoicism is an ancient Greek philosophy that emphasizes living with virtue and focusing on what is within your control. Remembering mortality is often associated with Stoic reflection, though it appears in many traditions. A life in weeks chart is a modern way to visualize that reminder, not an ancient Stoic practice.</p>
+  <h3>Using the Memento Mori poster generator</h3>
+  <p>This life in weeks generator turns your chosen age and lifespan into a personalized, printable calendar. Customize the quote, fonts, and grid to make a reminder that suits you.</p>
+  <h3>How to create and print your poster</h3>
+  <ol>
+    <li>Enter your current age.</li>
+    <li>Choose A4, A3, or A2 paper and adjust the page margin, fonts, and quote.</li>
+    <li>Use Advanced settings to change the lifespan, grid, markers, and text.</li>
+    <li>Choose Print Poster and select the matching paper size in your print dialog.</li>
+  </ol>
+  <p>The preview can be zoomed and shown with a frame. Neither the zoom nor the frame appears on the printed poster.</p>
+</dialog>
 
 <section id="analyticsConsent" class="consent" aria-labelledby="consentTitle" hidden>
   <h2 id="consentTitle">Analytics preferences</h2>
@@ -169,7 +190,7 @@
   </div>
 </div>
 
-<script src="app.js?v=20261211-3"></script>
+<script src="app.js?v=20261211-4"></script>
 <script src="analytics.js?v=20261211-2"></script>
 </body>
 </html>
