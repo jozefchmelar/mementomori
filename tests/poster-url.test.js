@@ -167,6 +167,45 @@ describe('URL-backed poster', () => {
     expect(controls.getElementById('previewFrame').checked).toBe(true);
   });
 
+  it('loads a direct poster-only view without discarding preview settings', () => {
+    const { window } = loadApp('?age=35&life=90&view=poster&zoom=1.5&previewFrame=1');
+    const { document } = window;
+
+    expect(document.body.classList.contains('poster-view')).toBe(true);
+    expect(document.body.classList.contains('editor-view')).toBe(false);
+    expect(document.getElementById('zoomLevel').textContent).toBe('150%');
+    expect(document.getElementById('previewFrame').checked).toBe(true);
+    expect(document.getElementById('sheetBox').classList.contains('framed')).toBe(true);
+    expect(currentParams(window).get('view')).toBe('poster');
+  });
+
+  it('returns from poster view to editor view with Escape', () => {
+    const { window } = loadApp('?age=35&view=poster');
+
+    window.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape' }));
+
+    expect(currentParams(window).get('view')).toBe('editor');
+    expect(window.document.body.classList.contains('poster-view')).toBe(false);
+    expect(window.document.body.classList.contains('editor-view')).toBe(true);
+  });
+
+  it('restores poster and editor view on popstate', async () => {
+    const { window } = loadApp('?age=35&view=poster');
+    const restored = new Promise(resolve => window.addEventListener('popstate', resolve, { once: true }));
+
+    window.history.pushState(null, '', '?age=35&view=editor');
+    window.history.back();
+    await restored;
+    expect(window.document.body.classList.contains('poster-view')).toBe(true);
+    expect(currentParams(window).get('view')).toBe('poster');
+
+    const forwarded = new Promise(resolve => window.addEventListener('popstate', resolve, { once: true }));
+    window.history.forward();
+    await forwarded;
+    expect(window.document.body.classList.contains('editor-view')).toBe(true);
+    expect(currentParams(window).get('view')).toBe('editor');
+  });
+
   it('round-trips encoded and empty poster text without substituting defaults', () => {
     const params = new URLSearchParams({
       titleText: 'A+B & C% / 日本語',

@@ -20,6 +20,13 @@ by `URLSearchParams`. Unknown query parameters and URL fragments are
 preserved. Opening a shared URL or navigating with Back/Forward restores the
 complete editor state.
 
+For a clean start page containing only the poster preview, add
+`?age=35&life=90&view=poster`. Arbitrary poster options can be combined with
+`view=poster`; settings such as zoom and preview framing remain in the URL even
+though their controls and the site chrome are hidden. Remove `view=poster`, set
+`view=editor`, or press Escape to return to the editor. The view is URL-backed
+and also follows Back/Forward navigation.
+
 Use Copy link to share the canonical current settings. It uses the Clipboard
 API on secure pages and falls back to a browser copy command on insecure pages
 and `file://`; if neither works, an accessible status message tells the user to

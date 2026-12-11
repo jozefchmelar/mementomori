@@ -27,7 +27,8 @@
     quoteText: { type: 'text', value: 'It is not that we have a short time to live, but that we waste a lot of it. Life is long enough, and a sufficiently generous amount has been given to us for the highest achievements if it were all well invested.', default: 'It is not that we have a short time to live, but that we waste a lot of it. Life is long enough, and a sufficiently generous amount has been given to us for the highest achievements if it were all well invested.', id: 'quoteText' },
     authorText: { type: 'text', value: 'Seneca', default: 'Seneca', id: 'authorText' },
     zoom: { type: 'number', value: 1, default: 1, min: 0.25, max: 4, step: 0.25 },
-    previewFrame: { type: 'boolean', value: true, default: true, id: 'previewFrame' }
+    previewFrame: { type: 'boolean', value: true, default: true, id: 'previewFrame' },
+    view: { type: 'enum', value: 'editor', default: 'editor', values: ['editor', 'poster'] }
   };
   var previewScale = 1, gridSnapFrame = 0;
 
@@ -99,6 +100,8 @@
   }
 
   function applyConfigToControls() {
+    document.body.classList.toggle('poster-view', C.view.value === 'poster');
+    document.body.classList.toggle('editor-view', C.view.value === 'editor');
     Object.keys(C).forEach(function (key) {
       var def = C[key], value = def.value;
       if (def.type === 'number') {
@@ -106,6 +109,7 @@
       } else if (def.type === 'boolean') {
         $(def.id).checked = value;
       } else if (def.type === 'enum') {
+        if (!def.id) return;
         var group = $(def.id);
         if (group.tagName === 'SELECT') group.value = value;
         else setSegment(def.id, value);
@@ -540,6 +544,9 @@
     $('aboutDialog').showModal();
   });
   $('print').addEventListener('click', function () { window.print(); });
+  window.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && C.view.value === 'poster') commitFromControl('view', 'editor');
+  });
   window.addEventListener('resize', function () { render(); });
   window.addEventListener('popstate', function () {
     readUrl();
