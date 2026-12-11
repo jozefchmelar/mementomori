@@ -1,0 +1,264 @@
+import { readFileSync } from 'node:fs';
+import { JSDOM } from 'jsdom';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const appSource = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+const openDoms = [];
+
+function loadApp(query = '') {
+  const dom = new JSDOM(html, {
+    url: `https://poster.test/${query}`,
+    runScripts: 'outside-only',
+    pretendToBeVisual: true
+  });
+  openDoms.push(dom);
+  const { window } = dom;
+
+  const media = query => ({
+    matches: query === 'print' ? false : false,
+    media: query,
+    onchange: null,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    dispatchEvent: vi.fn()
+  });
+  window.matchMedia = vi.fn(media);
+  window.requestAnimationFrame = vi.fn(() => 1);
+  window.cancelAnimationFrame = vi.fn();
+  window.HTMLCanvasElement.prototype.getContext = vi.fn(() => ({
+    arc: vi.fn(),
+    beginPath: vi.fn(),
+    clip: vi.fn(),
+    closePath: vi.fn(),
+    drawImage: vi.fn(),
+    fill: vi.fn(),
+    fillRect: vi.fn(),
+    lineTo: vi.fn(),
+    moveTo: vi.fn(),
+    quadraticCurveTo: vi.fn(),
+    rect: vi.fn(),
+    restore: vi.fn(),
+    save: vi.fn(),
+    stroke: vi.fn()
+  }));
+  Object.defineProperty(window, 'isSecureContext', { configurable: true, value: true });
+
+  window.eval(appSource);
+  return dom;
+}
+
+function input(window, id, value, event = 'input') {
+  const control = window.document.getElementById(id);
+  if (control.type === 'checkbox') control.checked = value;
+  else control.value = value;
+  control.dispatchEvent(new window.Event(event, { bubbles: true }));
+}
+
+function currentParams(window) {
+  return new URLSearchParams(window.location.search);
+}
+
+function posterSignature(window) {
+  const document = window.document;
+  return {
+    title: document.getElementById('title').textContent,
+    quote: document.getElementById('quote').textContent,
+    author: document.getElementById('author').textContent,
+    page: document.getElementById('pageRule').textContent,
+    posterStyle: document.getElementById('poster').getAttribute('style'),
+    grid: document.getElementById('grid').innerHTML,
+    labels: document.getElementById('labels').getAttribute('style')
+  };
+}
+
+afterEach(() => {
+  for (const dom of openDoms.splice(0)) dom.window.close();
+  vi.restoreAllMocks();
+});
+
+describe('URL-backed poster', () => {
+  it('renders every representative setting from a complete URL', () => {
+    const params = new URLSearchParams({
+      age: '47',
+      paper: 'A3',
+      pagePadding: '11.5',
+      titleFont: 'inter',
+      quoteFont: 'playfair',
+      quoteSize: '7.2',
+      life: '91',
+      spread: '0.42',
+      size: '1.31',
+      stroke: '0.19',
+      shape: 'round',
+      fill: 'hatch',
+      midGap: '2.7',
+      decGap: '2.2',
+      weekLabels: '1',
+      ageMarks: '0',
+      markerSize: '2.9',
+      titleText: 'Tempus + memoria & vita',
+      quoteText: '“Act now” — 100% today!',
+      authorText: 'Zoë + 李',
+      zoom: '1.75',
+      previewFrame: '0'
+    });
+    const { window } = loadApp(`?${params}`);
+    const { document } = window;
+
+    expect(document.getElementById('ageNum').value).toBe('47');
+    expect(document.getElementById('paper').querySelector('[data-v="A3"]').getAttribute('aria-pressed')).toBe('true');
+    expect(document.getElementById('titleFont').value).toBe('inter');
+    expect(document.getElementById('quoteFont').value).toBe('playfair');
+    expect(document.getElementById('quoteSize').value).toBe('7.2');
+    expect(document.getElementById('life').value).toBe('91');
+    expect(document.getElementById('spread').value).toBe('0.42');
+    expect(document.getElementById('size').value).toBe('1.31');
+    expect(document.getElementById('stroke').value).toBe('0.19');
+    expect(document.getElementById('shape').querySelector('[data-v="round"]').getAttribute('aria-pressed')).toBe('true');
+    expect(document.getElementById('fill').querySelector('[data-v="hatch"]').getAttribute('aria-pressed')).toBe('true');
+    expect(document.getElementById('midGap').value).toBe('2.7');
+    expect(document.getElementById('decGap').value).toBe('2.2');
+    expect(document.getElementById('weekLabels').checked).toBe(true);
+    expect(document.getElementById('ageMarks').checked).toBe(false);
+    expect(document.getElementById('markerSize').value).toBe('2.9');
+    expect(document.getElementById('title').textContent).toBe(params.get('titleText'));
+    expect(document.getElementById('quote').textContent).toBe(`“${params.get('quoteText')}”`);
+    expect(document.getElementById('author').textContent).toBe(params.get('authorText'));
+    expect(document.getElementById('zoomLevel').textContent).toBe('175%');
+    expect(document.getElementById('previewFrame').checked).toBe(false);
+    expect(document.getElementById('poster').style.width).toBe('297mm');
+    expect(document.getElementById('poster').style.height).toBe('420mm');
+    expect(document.getElementById('pageRule').textContent).toContain('297mm 420mm');
+    expect(document.querySelectorAll('#grid .c')).toHaveLength(91 * 52);
+    expect(document.querySelectorAll('#grid .c.f.hatch.round')).toHaveLength(47 * 52);
+    expect(document.querySelectorAll('#grid .age')).toHaveLength(0);
+    expect(document.getElementById('labels').style.display).toBe('flex');
+  });
+
+  it('defaults missing/invalid values, clamps and snaps out-of-range values', () => {
+    const query = '?paper=letter&pagePadding=-10&titleFont=comic-sans&quoteFont=nope' +
+      '&quoteSize=huge&life=150&spread=-4&size=8&stroke=NaN&shape=triangle' +
+      '&fill=stripes&midGap=99&decGap=bad&weekLabels=maybe&ageMarks=0' +
+      '&markerSize=-2&zoom=9&previewFrame=invalid';
+    const { window } = loadApp(query);
+    const controls = window.document;
+
+    expect(controls.getElementById('ageNum').value).toBe('30');
+    expect(controls.getElementById('paper').querySelector('[data-v="A4"]').getAttribute('aria-pressed')).toBe('true');
+    expect(controls.getElementById('pagePadding').value).toBe('0');
+    expect(controls.getElementById('titleFont').value).toBe('cinzel');
+    expect(controls.getElementById('quoteFont').value).toBe('cormorant');
+    expect(controls.getElementById('quoteSize').value).toBe('4');
+    expect(controls.getElementById('life').value).toBe('100');
+    expect(controls.getElementById('spread').value).toBe('0.1');
+    expect(controls.getElementById('size').value).toBe('1.6');
+    expect(controls.getElementById('stroke').value).toBe('0.17');
+    expect(controls.getElementById('shape').querySelector('[data-v="square"]').getAttribute('aria-pressed')).toBe('true');
+    expect(controls.getElementById('fill').querySelector('[data-v="solid"]').getAttribute('aria-pressed')).toBe('true');
+    expect(controls.getElementById('midGap').value).toBe('4');
+    expect(controls.getElementById('decGap').value).toBe('1');
+    expect(controls.getElementById('weekLabels').checked).toBe(false);
+    expect(controls.getElementById('ageMarks').checked).toBe(false);
+    expect(controls.getElementById('markerSize').value).toBe('1');
+    expect(controls.getElementById('zoomLevel').textContent).toBe('400%');
+    expect(controls.getElementById('previewFrame').checked).toBe(true);
+  });
+
+  it('round-trips encoded and empty poster text without substituting defaults', () => {
+    const params = new URLSearchParams({
+      titleText: 'A+B & C% / 日本語',
+      quoteText: '',
+      authorText: '—'
+    });
+    const { window } = loadApp(`?${params}`);
+    const document = window.document;
+
+    expect(document.getElementById('titleText').value).toBe('A+B & C% / 日本語');
+    expect(document.getElementById('title').textContent).toBe('A+B & C% / 日本語');
+    expect(document.getElementById('quoteText').value).toBe('');
+    expect(document.getElementById('quote').textContent).toBe('');
+    expect(document.getElementById('author').textContent).toBe('—');
+    expect(currentParams(window).get('titleText')).toBe('A+B & C% / 日本語');
+    expect(currentParams(window).get('quoteText')).toBe('');
+  });
+
+  it('serializes UI changes with replaceState, including zoom and frame, without navigating', () => {
+    const { window } = loadApp('?age=20&zoom=1&previewFrame=1#poster');
+    const { history } = window;
+    const replace = vi.spyOn(history, 'replaceState');
+    const push = vi.spyOn(history, 'pushState');
+    const originalPath = window.location.pathname;
+    const originalHash = window.location.hash;
+
+    input(window, 'ageNum', '42');
+    input(window, 'ageNum', '');
+    expect(window.document.getElementById('ageNum').value).toBe('');
+    expect(currentParams(window).get('age')).toBe('42');
+    input(window, 'ageNum', '42');
+    window.document.getElementById('zoomIn').click();
+    input(window, 'previewFrame', false);
+    window.document.getElementById('paper').querySelector('[data-v="A2"]').click();
+
+    expect(replace).toHaveBeenCalledTimes(4);
+    expect(push).not.toHaveBeenCalled();
+    expect(window.location.pathname).toBe(originalPath);
+    expect(window.location.hash).toBe(originalHash);
+    expect(currentParams(window).get('age')).toBe('42');
+    expect(currentParams(window).get('zoom')).toBe('1.25');
+    expect(currentParams(window).get('previewFrame')).toBe('0');
+    expect(currentParams(window).get('paper')).toBe('A2');
+    expect(window.document.getElementById('age').value).toBe('42');
+  });
+
+  it('restores controls and rendering when history moves back to an earlier URL', async () => {
+    const { window } = loadApp('?age=23&paper=A4&titleText=Earlier');
+    const restored = new Promise(resolve => window.addEventListener('popstate', resolve, { once: true }));
+
+    window.history.pushState(null, '', '?age=71&paper=A2&titleText=Later');
+    window.history.back();
+    await restored;
+
+    expect(window.document.getElementById('ageNum').value).toBe('23');
+    expect(window.document.getElementById('paper').querySelector('[data-v="A4"]').getAttribute('aria-pressed')).toBe('true');
+    expect(window.document.getElementById('title').textContent).toBe('Earlier');
+    expect(window.document.querySelectorAll('#grid .c.f')).toHaveLength(23 * 52);
+
+    const forwarded = new Promise(resolve => window.addEventListener('popstate', resolve, { once: true }));
+    window.history.forward();
+    await forwarded;
+    expect(window.document.getElementById('ageNum').value).toBe('71');
+    expect(window.document.getElementById('title').textContent).toBe('Later');
+  });
+
+  it('copies the current canonical link and reports success', async () => {
+    const { window } = loadApp('?age=35&zoom=1.5');
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(window.navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText }
+    });
+
+    window.document.getElementById('copyLink').click();
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(writeText).toHaveBeenCalledOnce();
+    expect(writeText).toHaveBeenCalledWith(window.location.href);
+    expect(window.document.getElementById('copyStatus').textContent).toBe('Link copied.');
+  });
+
+  it('renders the same configuration stably after repeated resizes', () => {
+    const { window } = loadApp('?age=36&life=83&paper=A2&shape=round&fill=dot&weekLabels=1');
+    const before = posterSignature(window);
+
+    window.dispatchEvent(new window.Event('resize'));
+    window.dispatchEvent(new window.Event('resize'));
+
+    expect(posterSignature(window)).toEqual(before);
+    expect(window.document.querySelectorAll('#grid .row')).toHaveLength(83);
+    expect(window.document.querySelectorAll('#grid .c')).toHaveLength(83 * 52);
+  });
+});
