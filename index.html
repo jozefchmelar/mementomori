@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261211-5">
+<link rel="stylesheet" href="styles.css?v=20261211-6">
 <style id="pageRule">@page { size: 210mm 297mm; margin: 0; }</style>
 </head>
 <body>
@@ -132,7 +132,16 @@
   <div class="spacer"></div>
   <a class="info-link" id="aboutLink" href="about.html" aria-haspopup="dialog">About life in weeks</a>
   <button id="privacySettings" type="button" aria-controls="analyticsConsent">Privacy settings</button>
-  <button id="print" type="button">Print Poster</button>
+  <button id="print" type="button">
+    <span class="print-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+        <path d="M6 14h12v7H6zM18 12h.01"/>
+      </svg>
+    </span>
+    <span class="print-copy"><span>Print Poster</span><span class="print-detail" aria-hidden="true">A4 · A3 · A2</span></span>
+    <span class="print-arrow" aria-hidden="true">→</span>
+  </button>
 </aside>
 
 <dialog id="aboutDialog" aria-labelledby="aboutTitle">

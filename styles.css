@@ -75,11 +75,22 @@ details[open] summary::after { content: "–"; }
 .toggle input:checked::after { transform: translateX(14px); }
 .spacer { flex: 1; }
 #print {
-  font: inherit; font-weight: 600; font-size: 14px; color: #fff; background: #000; border: 0;
-  border-radius: 10px; padding: 12px; cursor: pointer; position: sticky; bottom: 0;
+  display: flex; align-items: center; gap: 12px; text-align: left;
+  font: inherit; color: #fff; background: linear-gradient(135deg, #303033, #080809);
+  border: 1px solid #444448; border-radius: 12px; padding: 10px 12px;
+  cursor: pointer; position: sticky; bottom: 0;
   box-shadow: 0 0 0 10px var(--side);
 }
-#print:hover { background: #222; }
+#print:hover { background: linear-gradient(135deg, #444448, #161619); }
+#print:focus-visible { outline: 3px solid #8a7652; outline-offset: 3px; }
+.print-icon {
+  display: grid; place-items: center; flex: none; width: 38px; height: 38px;
+  border: 1px solid rgba(255,255,255,.2); border-radius: 9px; color: #e8d8ba;
+}
+.print-icon svg { width: 20px; height: 20px; }
+.print-copy { display: flex; flex: 1; flex-direction: column; font-size: 14px; font-weight: 600; line-height: 1.25; }
+.print-detail { margin-top: 3px; color: #c6c2ba; font-size: 10px; font-weight: 400; letter-spacing: .08em; }
+.print-arrow { color: #e8d8ba; font-size: 18px; }
 .info-link { color: var(--muted); font-size: 12px; }
 #aboutDialog {
   width: min(620px, calc(100% - 32px)); max-height: calc(100% - 32px);
