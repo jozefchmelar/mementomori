@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261211-2">
+<link rel="stylesheet" href="styles.css?v=20261211-3">
 <style id="pageRule">@page { size: 210mm 297mm; margin: 0; }</style>
 </head>
 <body>
@@ -126,8 +126,21 @@
   </details>
 
   <div class="spacer"></div>
+  <button id="privacySettings" type="button" aria-controls="analyticsConsent">Privacy settings</button>
   <button id="print" type="button">Print Poster</button>
 </aside>
+
+<section id="analyticsConsent" class="consent" aria-labelledby="consentTitle" hidden>
+  <h2 id="consentTitle">Analytics preferences</h2>
+  <p>May we use Google Analytics and Google Tag Manager to understand visits? They can use cookies and send usage data to Google. Your poster settings stay in your browser. You can change your choice in Privacy settings.</p>
+  <p>This site also requests fonts from Google, even if analytics is rejected.</p>
+  <p><a href="https://policies.google.com/privacy">Google's privacy policy</a></p>
+  <p id="consentError" role="alert" hidden>Could not save your preference. Analytics remains disabled; check your browser's storage settings.</p>
+  <div class="consent-actions">
+    <button id="analyticsReject" type="button">Reject analytics</button>
+    <button id="analyticsAccept" type="button">Accept analytics</button>
+  </div>
+</section>
 
 <div class="preview">
   <main aria-label="Poster preview">
@@ -152,5 +165,6 @@
 </div>
 
 <script src="app.js?v=20261211-2"></script>
+<script src="analytics.js?v=20261211-2"></script>
 </body>
 </html>
