@@ -129,7 +129,7 @@
     var o = { gap: gap, mid: Math.max(0, sFull * midMul + slack),
               decade: gap + sFull * decMul, marks: marks };
 
-    wrap.style.left = (markerReserve / 2) + 'mm';
+    wrap.style.left = (-markerReserve / 2) + 'mm';
     buildGrid(years, Math.min(age * 52, years * 52), o);
     var bw = Math.min(stroke, s / 3);
     var css = grid.getElementsByClassName('c');
@@ -141,8 +141,8 @@
     var ages = grid.querySelectorAll('.age');
     ages.forEach(function (a) {
       a.style.fontSize = ageFont + 'mm';
-      a.style.right = '100%';
-      a.style.marginRight = markerGap + 'mm';
+      a.style.left = '100%';
+      a.style.marginLeft = markerGap + 'mm';
     });
 
     scalePreview();
