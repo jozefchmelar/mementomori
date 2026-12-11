@@ -76,6 +76,12 @@ details[open] summary::after { content: "–"; }
 .spacer { flex: 1; }
 #urlStatus { min-height: 0; margin: 0; font-size: 11px; color: var(--muted); }
 #urlStatus:empty { display: none; }
+.reset-button {
+  font: inherit; background: transparent; color: var(--muted); border: 1px solid var(--line);
+  border-radius: 999px; padding: 7px 10px; cursor: pointer; width: fit-content;
+}
+.reset-button:hover { background: rgba(0,0,0,.02); }
+.reset-button:focus-visible { outline: 3px solid #8a7652; outline-offset: 3px; }
 #print {
   display: flex; align-items: center; gap: 12px; text-align: left;
   font: inherit; color: #fff; background: linear-gradient(135deg, #783642, #4a1f2c);
@@ -90,8 +96,7 @@ details[open] summary::after { content: "–"; }
   border: 1px solid rgba(255,255,255,.2); border-radius: 9px; color: #e8d8ba;
 }
 .print-icon svg { width: 20px; height: 20px; }
-.print-copy { display: flex; flex: 1; flex-direction: column; font-size: 14px; font-weight: 600; line-height: 1.25; }
-.print-detail { margin-top: 3px; color: #c6c2ba; font-size: 10px; font-weight: 400; letter-spacing: .08em; }
+.print-copy { display: flex; flex: 1; font-size: 14px; font-weight: 600; line-height: 1.25; }
 .print-arrow { color: #e8d8ba; font-size: 18px; }
 .info-link { color: var(--muted); font-size: 12px; }
 #aboutDialog {
@@ -193,10 +198,6 @@ main { width: 100%; height: 100%; overflow: auto; display: grid; place-items: ce
 .row { display: flex; position: relative; }
 .c { flex: none; aspect-ratio: 1 / 1; border-style: solid; border-color: #111; background: #fff; }
 .c.f { background-color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.c.f.hatch { background-color: #fff; background-image:
-  repeating-linear-gradient(45deg, transparent 0 28%, #000 28% 40%, transparent 40% 60%),
-  repeating-linear-gradient(-45deg, transparent 0 28%, #000 28% 40%, transparent 40% 60%); }
-.c.f.dot { background-color: #fff; background-image: radial-gradient(circle, #000 0 38%, transparent 42%); }
 .c.round { border-radius: 22%; }
 .age { position: absolute; top: 100%; left: 100%; transform: translateY(-100%); margin-left: .8mm; font-family: var(--f-inter); font-variant-numeric: tabular-nums; line-height: 1; color: #666; }
 .grid-vector { position: absolute; left: 0; overflow: visible; pointer-events: none; }
