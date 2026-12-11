@@ -93,7 +93,6 @@ describe('URL-backed poster', () => {
       size: '1.31',
       stroke: '0.19',
       shape: 'round',
-      fill: 'hatch',
       midGap: '2.7',
       decGap: '2.2',
       weekLabels: '1',
@@ -118,7 +117,7 @@ describe('URL-backed poster', () => {
     expect(document.getElementById('size').value).toBe('1.31');
     expect(document.getElementById('stroke').value).toBe('0.19');
     expect(document.getElementById('shape').querySelector('[data-v="round"]').getAttribute('aria-pressed')).toBe('true');
-    expect(document.getElementById('fill').querySelector('[data-v="hatch"]').getAttribute('aria-pressed')).toBe('true');
+    expect(document.getElementById('fill')).toBeNull();
     expect(document.getElementById('midGap').value).toBe('2.7');
     expect(document.getElementById('decGap').value).toBe('2.2');
     expect(document.getElementById('weekLabels').checked).toBe(true);
@@ -133,7 +132,7 @@ describe('URL-backed poster', () => {
     expect(document.getElementById('poster').style.height).toBe('420mm');
     expect(document.getElementById('pageRule').textContent).toContain('297mm 420mm');
     expect(document.querySelectorAll('#grid .c')).toHaveLength(91 * 52);
-    expect(document.querySelectorAll('#grid .c.f.hatch.round')).toHaveLength(47 * 52);
+    expect(document.querySelectorAll('#grid .c.f.round')).toHaveLength(47 * 52);
     expect(document.querySelectorAll('#grid .age')).toHaveLength(0);
     expect(document.getElementById('labels').style.display).toBe('flex');
   });
@@ -157,7 +156,7 @@ describe('URL-backed poster', () => {
     expect(controls.getElementById('size').value).toBe('1.6');
     expect(controls.getElementById('stroke').value).toBe('0.17');
     expect(controls.getElementById('shape').querySelector('[data-v="square"]').getAttribute('aria-pressed')).toBe('true');
-    expect(controls.getElementById('fill').querySelector('[data-v="solid"]').getAttribute('aria-pressed')).toBe('true');
+    expect(controls.getElementById('fill')).toBeNull();
     expect(controls.getElementById('midGap').value).toBe('4');
     expect(controls.getElementById('decGap').value).toBe('1');
     expect(controls.getElementById('weekLabels').checked).toBe(false);
@@ -187,6 +186,24 @@ describe('URL-backed poster', () => {
     expect(currentParams(window).get('view')).toBe('editor');
     expect(window.document.body.classList.contains('poster-view')).toBe(false);
     expect(window.document.body.classList.contains('editor-view')).toBe(true);
+  });
+
+  it('resets all controls to defaults and removes the obsolete fill setting', () => {
+    const { window } = loadApp('?age=47&paper=A3&titleText=Custom&fill=hatch&zoom=1.75&previewFrame=0&source=poster');
+
+    window.document.getElementById('resetSettings').click();
+
+    expect(currentParams(window).get('age')).toBe('30');
+    expect(currentParams(window).get('paper')).toBe('A4');
+    expect(currentParams(window).get('titleText')).toBe('Memento Mori');
+    expect(currentParams(window).get('fill')).toBeNull();
+    expect(currentParams(window).get('source')).toBe('poster');
+    expect(currentParams(window).get('zoom')).toBe('1');
+    expect(currentParams(window).get('previewFrame')).toBe('1');
+    expect(window.document.getElementById('ageNum').value).toBe('30');
+    expect(window.document.getElementById('paper').querySelector('[data-v="A4"]').getAttribute('aria-pressed')).toBe('true');
+    expect(window.document.getElementById('title').textContent).toBe('Memento Mori');
+    expect(window.document.getElementById('zoomLevel').textContent).toBe('100%');
   });
 
   it('restores poster and editor view on popstate', async () => {
@@ -301,15 +318,14 @@ describe('URL-backed poster', () => {
   it('draws every printable cell with the same square vector dimensions', () => {
     const { window } = loadApp('?age=2&life=40&shape=round&fill=dot&weekLabels=1');
     const vector = window.document.querySelector('.grid-vector');
-    const [fills, dots, outlines] = vector.querySelectorAll(':scope > path');
+    const [fills, outlines] = vector.querySelectorAll(':scope > path');
     const cells = outlines.getAttribute('d').split('M ').slice(1);
     expect(cells).toHaveLength(40 * 52);
     const coordinates = cells.map(cell => cell.match(/^([^ ]+) ([^ ]+) (.*)$/));
     const shape = coordinates[0][3].trim();
     expect(shape).toContain(' q ');
     expect(coordinates.every(cell => cell[3].trim() === shape)).toBe(true);
-    expect(fills.getAttribute('d')).toBe('');
-    expect(dots.getAttribute('d').split('M ')).toHaveLength(2 * 52 + 1);
+    expect(fills.getAttribute('d')).not.toBe('');
     const cellX = col => Number(coordinates[col][1]);
     expect(cellX(26) - cellX(25)).toBeGreaterThan(cellX(1) - cellX(0));
     const rowY = row => Number(coordinates[row * 52][2]);

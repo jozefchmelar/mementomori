@@ -94,14 +94,6 @@
         </div>
       </div>
       <div class="field">
-        <span class="lbl">Lived weeks style</span>
-        <div class="seg" id="fill">
-          <button type="button" data-v="solid" aria-pressed="true">Solid</button>
-          <button type="button" data-v="hatch" aria-pressed="false">Hatch</button>
-          <button type="button" data-v="dot" aria-pressed="false">Dot</button>
-        </div>
-      </div>
-      <div class="field">
         <label for="midGap">Mid-year gap <output id="midGapOut"></output></label>
         <input type="range" id="midGap" min="0" max="4" step="0.1" value="1.8">
       </div>
@@ -132,6 +124,7 @@
 
   <div class="spacer"></div>
   <p id="urlStatus" role="status" aria-live="polite"></p>
+  <button id="resetSettings" type="button" class="reset-button">Reset settings</button>
   <a class="info-link" id="aboutLink" href="about.html" aria-haspopup="dialog">About life in weeks</a>
   <button id="privacySettings" type="button" aria-controls="analyticsConsent">Privacy settings</button>
   <button id="print" type="button">
@@ -141,7 +134,7 @@
         <path d="M6 14h12v7H6zM18 12h.01"/>
       </svg>
     </span>
-    <span class="print-copy"><span>Print Poster</span><span class="print-detail" aria-hidden="true">A4 · A3 · A2</span></span>
+    <span class="print-copy">Print poster</span>
     <span class="print-arrow" aria-hidden="true">→</span>
   </button>
 </aside>

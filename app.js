@@ -17,7 +17,6 @@
     size: { type: 'number', value: 1, default: 1, min: 0.5, max: 1.6, step: 0.01, id: 'size' },
     stroke: { type: 'number', value: 0.17, default: 0.17, min: 0.13, max: 0.2, step: 0.01, id: 'stroke' },
     shape: { type: 'enum', value: 'square', default: 'square', values: ['square', 'round'], id: 'shape' },
-    fill: { type: 'enum', value: 'solid', default: 'solid', values: ['solid', 'hatch', 'dot'], id: 'fill' },
     midGap: { type: 'number', value: 1.8, default: 1.8, min: 0, max: 4, step: 0.1, id: 'midGap' },
     decGap: { type: 'number', value: 1, default: 1, min: 0, max: 3, step: 0.1, id: 'decGap' },
     weekLabels: { type: 'boolean', value: false, default: false, id: 'weekLabels' },
@@ -81,6 +80,7 @@
 
   function replaceUrlFromConfig() {
     var params = new URLSearchParams(window.location.search);
+    params.delete('fill');
     Object.keys(C).forEach(function (key) {
       params.delete(key);
       params.append(key, serialize(C[key], C[key].value));
@@ -109,16 +109,22 @@
     Object.keys(C).forEach(function (key) {
       var def = C[key], value = def.value;
       if (def.type === 'number') {
-        if (def.ids || def.id) (def.ids || [def.id]).forEach(function (id) { $(id).value = value; });
+        if (def.ids || def.id) (def.ids || [def.id]).forEach(function (id) {
+          var control = $(id);
+          if (control) control.value = value;
+        });
       } else if (def.type === 'boolean') {
-        $(def.id).checked = value;
+        var boolControl = $(def.id);
+        if (boolControl) boolControl.checked = value;
       } else if (def.type === 'enum') {
         if (!def.id) return;
         var group = $(def.id);
+        if (!group) return;
         if (group.tagName === 'SELECT') group.value = value;
         else setSegment(def.id, value);
       } else {
-        $(def.id).value = value;
+        var textControl = $(def.id);
+        if (textControl) textControl.value = value;
       }
     });
   }
@@ -134,8 +140,10 @@
   function bindControls() {
     Object.keys(C).forEach(function (key) {
       var def = C[key];
-      if (def.id === 'paper' || def.id === 'shape' || def.id === 'fill') {
-        var buttons = $(def.id).querySelectorAll('button');
+      if (def.id === 'paper' || def.id === 'shape') {
+        var group = $(def.id);
+        if (!group) return;
+        var buttons = group.querySelectorAll('button');
         buttons.forEach(function (button) {
           button.addEventListener('click', function () { commitFromControl(key, button.dataset.v); });
         });
@@ -143,6 +151,7 @@
         var ids = def.ids || [def.id];
         ids.forEach(function (id) {
           var control = $(id);
+          if (!control) return;
           control.addEventListener('input', function () {
             if (id === 'ageNum' && control.value === '') return;
             commitFromControl(key, def.type === 'boolean' ? (control.checked ? '1' : '0') : control.value);
@@ -156,6 +165,14 @@
     });
   }
 
+  function resetConfig() {
+    Object.keys(C).forEach(function (key) { C[key].value = C[key].default; });
+    replaceUrlFromConfig();
+    readUrl();
+    applyConfigToControls();
+    render();
+  }
+
   function buildGrid(years, filled, o) {
     var frag = document.createDocumentFragment();
     for (var y = 0; y < years; y++) {
@@ -166,7 +183,7 @@
       for (var w = 0; w < 52; w++) {
         var c = document.createElement('i');
         var cls = 'c';
-        if (y * 52 + w < filled) cls += ' f' + (C.fill.value === 'solid' ? '' : ' ' + C.fill.value);
+        if (y * 52 + w < filled) cls += ' f';
         if (C.shape.value === 'round') cls += ' round';
         c.className = cls;
         if (w === 26) c.style.marginLeft = Math.max(0, o.mid - o.gap) + 'mm';
@@ -205,20 +222,8 @@
     var defs = element('defs', {});
     var side = size - stroke;
     var radius = C.shape.value === 'round' ? Math.max(0, size * 0.22 - stroke / 2) : 0;
-    if (C.fill.value === 'hatch') {
-      var pitch = size * 0.55;
-      var pattern = element('pattern', { id: 'grid-hatch', width: pitch, height: pitch, patternUnits: 'userSpaceOnUse' });
-      pattern.appendChild(element('path', {
-        d: 'M ' + -pitch + ' 0 l ' + (2 * pitch) + ' ' + (2 * pitch) +
-          ' M 0 ' + -pitch + ' l ' + (2 * pitch) + ' ' + (2 * pitch) +
-          ' M 0 ' + (2 * pitch) + ' l ' + (2 * pitch) + ' ' + (-2 * pitch) +
-          ' M ' + -pitch + ' ' + pitch + ' l ' + (2 * pitch) + ' ' + (-2 * pitch),
-        stroke: '#000', 'stroke-width': size * 0.12
-      }));
-      defs.appendChild(pattern);
-    }
 
-    var outlines = [], fills = [], dots = [];
+    var outlines = [], fills = [];
     var shape = radius
       ? ' h ' + (side - 2 * radius) + ' q ' + radius + ' 0 ' + radius + ' ' + radius +
         ' v ' + (side - 2 * radius) + ' q 0 ' + radius + ' ' + -radius + ' ' + radius +
@@ -232,20 +237,13 @@
         var isFilled = row * 52 + col < filled;
         var path = 'M ' + (x + stroke / 2 + radius) + ' ' + (y + stroke / 2) + shape;
         outlines.push(path);
-        if (isFilled && C.fill.value !== 'dot') fills.push(path);
-        if (isFilled && C.fill.value === 'dot') {
-          var dotRadius = Math.min(size * 0.38, side / 2 - stroke / 2);
-          dots.push('M ' + (x + size / 2 - dotRadius) + ' ' + (y + size / 2) +
-            ' a ' + dotRadius + ' ' + dotRadius + ' 0 1 0 ' + (2 * dotRadius) + ' 0' +
-            ' a ' + dotRadius + ' ' + dotRadius + ' 0 1 0 ' + (-2 * dotRadius) + ' 0 z');
-        }
+        if (isFilled) fills.push(path);
       }
       y += size + ((row + 1) % 10 === 0 ? o.decade : o.gap);
     }
     vectorGrid.replaceChildren(
       defs,
-      element('path', { d: fills.join(' '), fill: C.fill.value === 'hatch' ? 'url(#grid-hatch)' : '#000' }),
-      element('path', { d: dots.join(' '), fill: '#000' }),
+      element('path', { d: fills.join(' '), fill: '#000' }),
       element('path', { d: outlines.join(' '), fill: 'none', stroke: '#111', 'stroke-width': stroke })
     );
   }
@@ -474,30 +472,8 @@
       context.save();
       shapePath(0);
       context.clip();
-      if (className.indexOf('hatch') !== -1) {
-        var spacing = Math.max(3, Math.round(size * 0.55));
-        var lineWidth = Math.max(1, Math.round(size * 0.12));
-        context.strokeStyle = '#000';
-        context.lineWidth = lineWidth;
-        for (var offset = -size; offset < size * 2; offset += spacing) {
-          context.beginPath();
-          context.moveTo(offset, 0);
-          context.lineTo(offset + size, size);
-          context.stroke();
-          context.beginPath();
-          context.moveTo(offset + size, 0);
-          context.lineTo(offset, size);
-          context.stroke();
-        }
-      } else if (className.indexOf('dot') !== -1) {
-        context.fillStyle = '#000';
-        context.beginPath();
-        context.arc(size / 2, size / 2, Math.max(1, size * 0.38), 0, Math.PI * 2);
-        context.fill();
-      } else {
-        context.fillStyle = '#000';
-        context.fillRect(0, 0, size, size);
-      }
+      context.fillStyle = '#000';
+      context.fillRect(0, 0, size, size);
       context.restore();
     }
     context.strokeStyle = '#111';
@@ -513,31 +489,9 @@
         context.save();
         shapePath(border);
         context.clip();
-        if (className.indexOf('hatch') !== -1) {
-          var innerSpacing = Math.max(3, Math.round(size * 0.55));
-          var innerLine = Math.max(1, Math.round(size * 0.12));
-          context.strokeStyle = '#000';
-          context.lineWidth = innerLine;
-          for (var innerOffset = -size; innerOffset < size * 2; innerOffset += innerSpacing) {
-            context.beginPath();
-            context.moveTo(innerOffset, 0);
-            context.lineTo(innerOffset + size, size);
-            context.stroke();
-            context.beginPath();
-            context.moveTo(innerOffset + size, 0);
-            context.lineTo(innerOffset, size);
-            context.stroke();
-          }
-        } else if (className.indexOf('dot') !== -1) {
-          context.fillStyle = '#000';
-          context.beginPath();
-          context.arc(size / 2, size / 2, Math.max(1, size * 0.38), 0, Math.PI * 2);
-          context.fill();
-        } else {
-          context.fillStyle = '#000';
-          shapePath(border);
-          context.fill();
-        }
+        context.fillStyle = '#000';
+        shapePath(border);
+        context.fill();
         context.restore();
       } else {
         context.fillStyle = '#fff';
@@ -582,6 +536,7 @@
     event.preventDefault();
     $('aboutDialog').showModal();
   });
+  $('resetSettings').addEventListener('click', resetConfig);
   $('print').addEventListener('click', function () { window.print(); });
   window.addEventListener('keydown', function (event) {
     if (event.key === 'Escape' && C.view.value === 'poster') commitFromControl('view', 'editor');
