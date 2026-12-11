@@ -35,10 +35,14 @@
   var poster = $('poster'), box = $('sheetBox'), grid = $('grid'), wrap = $('gridWrap');
   var head = $('head'), foot = $('foot'), title = $('title'), quote = $('quote'), author = $('author'), labels = $('labels');
   var previewGrid = document.createElement('div');
+  var presentationGrid = document.createElement('div');
   var vectorGrid = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   previewGrid.className = 'grid-preview';
   previewGrid.setAttribute('aria-hidden', 'true');
   box.appendChild(previewGrid);
+  presentationGrid.id = 'presentationGrid';
+  presentationGrid.setAttribute('aria-label', 'Life in weeks calendar');
+  wrap.appendChild(presentationGrid);
   vectorGrid.classList.add('grid-vector');
   vectorGrid.setAttribute('aria-hidden', 'true');
   wrap.appendChild(vectorGrid);
@@ -184,6 +188,59 @@
     grid.replaceChildren(frag);
   }
 
+  function buildPresentationGrid(years, filled) {
+    var split = Math.ceil(years / 2);
+    var ranges = [[0, split], [split, years]];
+    var frag = document.createDocumentFragment();
+    ranges.forEach(function (range) {
+      if (range[0] >= range[1]) return;
+      var block = document.createElement('section');
+      block.className = 'presentation-block';
+      block.setAttribute('aria-label', 'Years ' + (range[0] + 1) + ' to ' + range[1]);
+
+      var heading = document.createElement('div');
+      heading.className = 'presentation-block-heading';
+      heading.innerHTML = '<span>Years ' + String(range[0] + 1).padStart(2, '0') + '\u2013' +
+        String(range[1]).padStart(2, '0') + '</span><span>' + (range[1] - range[0]) + ' rows</span>';
+      block.appendChild(heading);
+
+      var axis = document.createElement('div');
+      axis.className = 'presentation-axis';
+      ['1', '13', '26', '39', '52'].forEach(function (week) {
+        var label = document.createElement('span');
+        label.textContent = week;
+        axis.appendChild(label);
+      });
+      block.appendChild(axis);
+
+      var rows = document.createElement('div');
+      rows.className = 'presentation-years';
+      for (var y = range[0]; y < range[1]; y++) {
+        var row = document.createElement('div');
+        row.className = 'presentation-row';
+        row.dataset.year = String(y + 1);
+        for (var w = 0; w < 52; w++) {
+          var cell = document.createElement('i');
+          var cls = 'pcell c';
+          if (y * 52 + w < filled) cls += ' f' + (C.fill.value === 'solid' ? '' : ' ' + C.fill.value);
+          if (C.shape.value === 'round') cls += ' round';
+          cell.className = cls;
+          row.appendChild(cell);
+        }
+        if (C.ageMarks.value && (y + 1) % 5 === 0) {
+          var age = document.createElement('span');
+          age.className = 'presentation-age';
+          age.textContent = y + 1;
+          row.appendChild(age);
+        }
+        rows.appendChild(row);
+      }
+      block.appendChild(rows);
+      frag.appendChild(block);
+    });
+    presentationGrid.replaceChildren(frag);
+  }
+
   function buildVectorGrid(years, filled, size, stroke, o, labelHeight) {
     var ns = 'http://www.w3.org/2000/svg';
     function element(name, attributes) {
@@ -315,6 +372,7 @@
 
     wrap.style.left = (-markerReserve / 2) + 'mm';
     buildGrid(years, Math.min(age * 52, years * 52), o);
+    buildPresentationGrid(years, Math.min(age * 52, years * 52));
     var bw = Math.min(stroke, s / 3);
     buildVectorGrid(years, Math.min(age * 52, years * 52), s, bw, o, labelH);
     var css = grid.getElementsByClassName('c');
@@ -331,15 +389,106 @@
     scalePreview();
   }
 
+  function layoutPresentation(years) {
+    var m = box.parentElement;
+    var viewportW = m.clientWidth || window.innerWidth;
+    var viewportH = m.clientHeight || window.innerHeight;
+    var margin = Math.max(14, Math.min(48, Math.min(viewportW, viewportH) * 0.04));
+    var framePx = Math.max(10, Math.min(18, Math.min(viewportW, viewportH) * 0.014));
+    var boxW = Math.max(240, viewportW - margin * 2);
+    var boxH = Math.max(300, viewportH - margin * 2);
+    var innerW = boxW - framePx * 2;
+    var innerH = boxH - framePx * 2;
+    var landscape = viewportW / viewportH >= 1.12;
+    var padding = landscape
+      ? Math.max(24, Math.min(44, innerW * 0.024))
+      : Math.max(12, Math.min(24, innerW * 0.055));
+    var titleSize = Math.max(22, Math.min(54, innerW * (landscape ? 0.029 : 0.062)));
+    var quoteSize = Math.max(12, Math.min(19, innerW * (landscape ? 0.011 : 0.032)));
+    var blockGap = landscape ? Math.max(22, Math.min(38, innerW * 0.02)) : Math.max(8, innerW * 0.025);
+    var split = Math.ceil(years / 2);
+    var columns = landscape ? 2 : 1;
+    var axisH = landscape ? 46 : 40;
+    var contentW = innerW - padding * 2;
+    var blockW = columns === 2 ? (contentW - blockGap) / 2 : contentW;
+    var cellGap = Math.max(1, Math.min(3, innerW / 620));
+    var markerReserve = C.ageMarks.value ? 16 : 0;
+    var widthCell = Math.max(3, (blockW - markerReserve - 51 * cellGap) / 52);
+    var topPadding = padding + (landscape ? 0 : 30);
+
+    box.classList.add('framed');
+    box.style.setProperty('--frame-width', framePx + 'px');
+    box.style.width = boxW + 'px';
+    box.style.margin = Math.max(0, margin - 1) + 'px auto';
+    poster.style.width = innerW + 'px';
+    poster.style.minHeight = innerH + 'px';
+    poster.style.height = 'auto';
+    poster.style.padding = topPadding + 'px ' + padding + 'px ' + padding + 'px';
+    poster.style.transform = 'scale(1)';
+    poster.style.setProperty('--presentation-gap', cellGap + 'px');
+    poster.style.setProperty('--presentation-axis', axisH + 'px');
+    poster.style.setProperty('--presentation-grid-gap', blockGap + 'px');
+    poster.classList.toggle('presentation-landscape', landscape);
+    presentationGrid.style.gridTemplateColumns = landscape ? 'repeat(2, minmax(0, 1fr))' : '1fr';
+    presentationGrid.style.gridTemplateRows = landscape ? '1fr' : 'repeat(2, max-content)';
+    title.style.fontSize = titleSize + 'px';
+    quote.style.fontSize = quoteSize + 'px';
+    author.style.fontSize = Math.max(10, quoteSize * 0.68) + 'px';
+    author.style.marginTop = '10px';
+    head.style.padding = landscape ? '0 0 12px' : '0 0 8px';
+    foot.style.padding = landscape ? '14px 0 0' : '10px 0 0';
+    quote.style.maxWidth = Math.min(contentW, 980) + 'px';
+    wrap.style.left = '0';
+    var maxRows = Math.max(split, years - split);
+    var availableGridHeight = innerH - topPadding - padding - head.offsetHeight - foot.offsetHeight;
+    var heightCell = (availableGridHeight - axisH - (maxRows - 1) * cellGap) / maxRows;
+    var cell = landscape ? Math.max(8, Math.min(widthCell, heightCell)) : widthCell;
+    poster.style.setProperty('--presentation-cell', cell + 'px');
+    var blocks = presentationGrid.querySelectorAll('.presentation-block');
+    var gridHeight = 0;
+    blocks.forEach(function (block) {
+      var required = block.querySelector('.presentation-block-heading').offsetHeight +
+        block.querySelector('.presentation-axis').offsetHeight +
+        block.querySelector('.presentation-years').offsetHeight;
+      gridHeight = landscape ? Math.max(gridHeight, required) : gridHeight + required;
+    });
+    if (!landscape) gridHeight += blockGap;
+    var requiredInnerHeight = Math.ceil(topPadding + padding + head.offsetHeight + gridHeight + foot.offsetHeight);
+    var finalInnerHeight = requiredInnerHeight > innerH ? requiredInnerHeight : Math.floor(innerH);
+    poster.style.height = finalInnerHeight + 'px';
+    box.style.height = (finalInnerHeight + framePx * 2) + 'px';
+    previewScale = 1;
+    box.classList.remove('has-grid-preview');
+    previewGrid.replaceChildren();
+  }
+
+  function clearPresentationLayout() {
+    poster.style.minHeight = '';
+    poster.style.margin = '';
+    poster.classList.remove('presentation-landscape');
+    poster.style.removeProperty('--presentation-cell');
+    poster.style.removeProperty('--presentation-gap');
+    poster.style.removeProperty('--presentation-axis');
+    poster.style.removeProperty('--presentation-grid-gap');
+    box.style.margin = '';
+    presentationGrid.style.gridTemplateColumns = '';
+    presentationGrid.style.gridTemplateRows = '';
+  }
+
   function scalePreview() {
     var dim = PAPER[C.paper.value], W = dim[0], H = dim[1];
     var m = box.parentElement;
-    var presentation = C.view.value === 'presentation';
+    var presentation = C.view.value === 'presentation' && !window.matchMedia('print').matches;
+    if (presentation) {
+      layoutPresentation(C.life.value);
+      return;
+    }
+    clearPresentationLayout();
     var framed = (presentation || C.previewFrame.value) && !window.matchMedia('print').matches;
     var frameMm = framed ? W * 0.025 : 0;
-    var margin = presentation ? Math.max(24, Math.min(48, Math.min(m.clientWidth, m.clientHeight) * 0.04)) : 36;
+    var margin = 36;
     var availPxW = m.clientWidth - 2 * margin, availPxH = m.clientHeight - 2 * margin;
-    var sc = Math.min(availPxW / ((W + 2 * frameMm) * MM), availPxH / ((H + 2 * frameMm) * MM), presentation ? Infinity : 1.6);
+    var sc = Math.min(availPxW / ((W + 2 * frameMm) * MM), availPxH / ((H + 2 * frameMm) * MM), 1.6);
     sc = Math.max(sc, 0.1);
     if (!presentation) sc *= C.zoom.value;
     if (window.matchMedia('print').matches) sc = 1;

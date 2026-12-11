@@ -191,6 +191,22 @@ describe('URL-backed poster', () => {
     expect(currentParams(window).get('view')).toBe('poster');
   });
 
+  it('keeps poster-only rendering portrait, paper-sized, and independent of presentation cells', () => {
+    const { window } = loadApp('?age=35&life=90&paper=A3&view=poster');
+    const { document } = window;
+    const poster = document.getElementById('poster');
+
+    setPreviewViewport(window, 1920, 1080);
+
+    expect(poster.style.width).toBe('297mm');
+    expect(poster.style.height).toBe('420mm');
+    expect(poster.style.transform).not.toBe('scale(1)');
+    expect(document.querySelectorAll('#grid .c')).toHaveLength(90 * 52);
+    expect(document.querySelectorAll('#grid .c.f')).toHaveLength(35 * 52);
+    expect(document.querySelectorAll('#presentationGrid .pcell')).toHaveLength(90 * 52);
+    expect(document.getElementById('sheetBox').style.width).not.toContain('mm');
+  });
+
   it('returns from poster view to editor view with Escape', () => {
     const { window } = loadApp('?age=35&view=poster');
 
@@ -349,23 +365,136 @@ describe('presentation view', () => {
     expect(document.activeElement).toBe(document.getElementById('presentationExit'));
   });
 
-  it('fits the framed poster on resize while preserving aspect ratio and ignoring editor zoom', () => {
+  it('fills a desktop viewport with a responsive landscape frame and ignores editor zoom', () => {
     const { window } = loadApp('?paper=A4&zoom=4&previewFrame=0&view=presentation');
     const box = window.document.getElementById('sheetBox');
     const poster = window.document.getElementById('poster');
 
-    setPreviewViewport(window, 1000, 700);
-    const landscapeScale = presentationScale(window);
-    expect(landscapeScale).toBeCloseTo(644 / ((297 + 10.5) * 96 / 25.4), 5);
-    expect(parseFloat(box.style.width) / parseFloat(box.style.height)).toBeCloseTo((210 + 10.5) / (297 + 10.5), 5);
-    expect(poster.style.width).toBe('210mm');
-
-    setPreviewViewport(window, 500, 1000);
-    const portraitScale = presentationScale(window);
-    expect(portraitScale).toBeCloseTo(452 / ((210 + 10.5) * 96 / 25.4), 5);
-    expect(portraitScale).toBeLessThan(1);
+    setPreviewViewport(window, 1920, 1080);
+    expect(parseFloat(box.style.width) / 1920).toBeGreaterThanOrEqual(0.9);
+    expect(parseFloat(box.style.height) / 1080).toBeGreaterThanOrEqual(0.85);
+    expect(parseFloat(box.style.width) / parseFloat(box.style.height)).toBeGreaterThan(1.5);
+    expect(poster.style.transform).toBe('scale(1)');
+    expect(poster.classList.contains('presentation-landscape')).toBe(true);
     expect(currentParams(window).get('zoom')).toBe('4');
     expect(currentParams(window).get('previewFrame')).toBe('0');
+  });
+
+  it('reflows every custom lifespan week into two chronological panels on desktop and mobile', () => {
+    const { window } = loadApp('?age=73&life=91&shape=round&fill=dot&ageMarks=1&view=presentation');
+    const { document } = window;
+
+    setPreviewViewport(window, 1920, 1080);
+    expect(document.querySelectorAll('#presentationGrid .presentation-block')).toHaveLength(2);
+    expect(document.querySelectorAll('#presentationGrid .pcell')).toHaveLength(91 * 52);
+    expect(document.querySelectorAll('#presentationGrid .pcell.f.dot.round')).toHaveLength(73 * 52);
+    expect(document.querySelector('#presentationGrid .presentation-block-heading').textContent).toContain('Years 01–46');
+    expect(document.querySelectorAll('#presentationGrid .presentation-age')).toHaveLength(18);
+    expect(document.querySelectorAll('#presentationGrid .presentation-axis')).toHaveLength(2);
+
+    setPreviewViewport(window, 390, 844);
+    expect(document.getElementById('poster').classList.contains('presentation-landscape')).toBe(false);
+    expect(document.getElementById('presentationGrid').style.gridTemplateColumns).toBe('1fr');
+    expect(document.querySelectorAll('#presentationGrid .pcell')).toHaveLength(91 * 52);
+  });
+
+  it('uses measured panel and quote heights and permits vertical overflow on short portrait screens', () => {
+    const { window } = loadApp('?age=35&life=90&view=presentation&quoteText=' + encodeURIComponent('A custom quote '.repeat(30)));
+    const { document } = window;
+
+    setPreviewViewport(window, 375, 667);
+    Object.defineProperty(window.HTMLElement.prototype, 'offsetHeight', {
+      configurable: true,
+      get() {
+        if (this.id === 'head') return 48;
+        if (this.id === 'foot') return 180;
+        if (this.classList.contains('presentation-block-heading')) return 24;
+        if (this.classList.contains('presentation-axis')) return 16;
+        if (this.classList.contains('presentation-years')) return 270;
+        return 0;
+      }
+    });
+    window.dispatchEvent(new window.Event('resize'));
+
+    const box = document.getElementById('sheetBox');
+    const poster = document.getElementById('poster');
+    expect(parseFloat(poster.style.height)).toBeGreaterThan(667);
+    expect(parseFloat(box.style.height)).toBeGreaterThan(667);
+    expect(document.getElementById('presentationGrid').style.gridTemplateRows).toBe('repeat(2, max-content)');
+    expect(parseFloat(poster.style.paddingTop)).toBeGreaterThanOrEqual(45);
+    expect(document.querySelectorAll('#presentationGrid .pcell')).toHaveLength(90 * 52);
+  });
+
+  it('keeps mobile presentation sections in natural document flow with square cells', () => {
+    const { window } = loadApp('?age=35&life=90&view=presentation');
+    const { document } = window;
+
+    setPreviewViewport(window, 390, 844);
+
+    const poster = document.getElementById('poster');
+    expect(poster.classList.contains('presentation-landscape')).toBe(false);
+    expect(document.getElementById('presentationGrid').style.gridTemplateRows).toBe('repeat(2, max-content)');
+    expect(parseFloat(poster.style.getPropertyValue('--presentation-cell'))).toBeGreaterThanOrEqual(3);
+    expect(poster.style.overflow).toBe('');
+  });
+
+  it('restores the original poster dimensions and screen settings after presentation', async () => {
+    const { window } = loadApp('?age=24&life=72&paper=A2&zoom=1.5&previewFrame=0&view=editor');
+    const { document } = window;
+    document.getElementById('present').click();
+    setPreviewViewport(window, 1920, 1080);
+    expect(document.getElementById('poster').style.width).not.toBe('420mm');
+
+    const restored = new Promise(resolve => window.addEventListener('popstate', resolve, { once: true }));
+    document.getElementById('presentationExit').click();
+    await restored;
+
+    expect(document.body.classList.contains('editor-view')).toBe(true);
+    expect(document.getElementById('poster').style.width).toBe('420mm');
+    expect(document.getElementById('poster').style.height).toBe('594mm');
+    expect(document.getElementById('zoomLevel').textContent).toBe('150%');
+    expect(document.getElementById('previewFrame').checked).toBe(false);
+    expect(document.getElementById('sheetBox').classList.contains('framed')).toBe(false);
+  });
+
+  it('clears presentation-only inline layout state after leaving a direct presentation view', () => {
+    const { window } = loadApp('?age=35&life=90&view=presentation');
+    const { document } = window;
+
+    setPreviewViewport(window, 1920, 1440);
+    expect(document.getElementById('poster').style.minHeight).not.toBe('');
+    expect(document.getElementById('sheetBox').style.margin).not.toBe('');
+
+    document.getElementById('presentationExit').click();
+
+    expect(document.body.classList.contains('editor-view')).toBe(true);
+    expect(document.getElementById('poster').style.height).toBe('297mm');
+    expect(document.getElementById('poster').style.minHeight).toBe('');
+    expect(document.getElementById('sheetBox').style.margin).toBe('');
+    expect(document.getElementById('poster').classList.contains('presentation-landscape')).toBe(false);
+    expect(document.getElementById('presentationGrid').style.gridTemplateRows).toBe('');
+  });
+
+  it('clears presentation-only inline layout state when printing', () => {
+    const { window } = loadApp('?age=35&life=90&paper=A4&view=presentation');
+    const { document } = window;
+    const media = window.matchMedia;
+    setPreviewViewport(window, 1920, 1440);
+    expect(document.getElementById('poster').style.minHeight).not.toBe('');
+
+    media.mockImplementation(query => ({
+      matches: query === 'print',
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn()
+    }));
+    window.dispatchEvent(new window.Event('resize'));
+
+    expect(document.getElementById('poster').style.height).toBe('297mm');
+    expect(document.getElementById('poster').style.minHeight).toBe('');
+    expect(document.getElementById('sheetBox').style.margin).toBe('');
+    expect(parseFloat(document.getElementById('sheetBox').style.width)).toBeCloseTo(210 * 96 / 25.4, 3);
   });
 
   it('uses history to restore the editor and its state after exiting with Escape', async () => {
