@@ -32,6 +32,11 @@
   </div>
 
   <div class="field">
+    <label for="pagePadding">Page margin (A4) <output id="pagePaddingOut"></output></label>
+    <input type="range" id="pagePadding" min="0" max="25" step="0.5" value="8">
+  </div>
+
+  <div class="field">
     <label for="titleFont">Title font</label>
     <select id="titleFont">
       <option value="cinzel">Cinzel</option>
@@ -53,7 +58,7 @@
 
   <div class="field">
     <label for="quoteSize">Quote size <output id="quoteSizeOut"></output></label>
-    <input type="range" id="quoteSize" min="3" max="9" step="0.1" value="4.8">
+    <input type="range" id="quoteSize" min="3" max="9" step="0.1" value="4">
   </div>
 
   <details>
@@ -123,18 +128,27 @@
   <button id="print" type="button">Print Poster</button>
 </aside>
 
-<main>
-  <div id="sheetBox">
-    <div id="poster">
-      <div id="head"><h1 id="title"></h1></div>
-      <div id="gridWrap">
-        <div id="labels"><span>Week 1</span><span>Week 52</span></div>
-        <div id="grid"></div>
+<div class="preview">
+  <main aria-label="Poster preview">
+    <div id="sheetBox">
+      <div id="poster">
+        <div id="head"><h1 id="title"></h1></div>
+        <div id="gridWrap">
+          <div id="labels"><span>Week 1</span><span>Week 52</span></div>
+          <div id="grid"></div>
+        </div>
+        <div id="foot"><p id="quote"></p><p id="author"></p></div>
       </div>
-      <div id="foot"><p id="quote"></p><p id="author"></p></div>
     </div>
+  </main>
+  <label class="toggle frame-control"><span>Preview frame</span><input type="checkbox" id="previewFrame" checked></label>
+  <div class="zoom-controls" role="group" aria-label="Preview zoom">
+    <button id="zoomOut" type="button" aria-label="Zoom out">−</button>
+    <button id="zoomFit" type="button" aria-label="Fit preview">Fit</button>
+    <output id="zoomLevel" aria-live="polite">100%</output>
+    <button id="zoomIn" type="button" aria-label="Zoom in">+</button>
   </div>
-</main>
+</div>
 
 <script src="app.js"></script>
 </body>
