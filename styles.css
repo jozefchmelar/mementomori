@@ -74,15 +74,8 @@ details[open] summary::after { content: "–"; }
 .toggle input:checked { background: #000; }
 .toggle input:checked::after { transform: translateX(14px); }
 .spacer { flex: 1; }
-.share-control { display: flex; flex-direction: column; gap: 5px; }
-#copyLink {
-  font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line);
-  border-radius: 8px; padding: 8px 10px; cursor: pointer; text-align: left;
-}
-#copyLink:hover { border-color: #b5b5bd; }
-#copyLink:focus-visible { outline: 3px solid #8a7652; outline-offset: 2px; }
-#copyStatus { min-height: 0; margin: 0; font-size: 11px; color: var(--muted); }
-#copyStatus:empty { display: none; }
+#urlStatus { min-height: 0; margin: 0; font-size: 11px; color: var(--muted); }
+#urlStatus:empty { display: none; }
 #print {
   display: flex; align-items: center; gap: 12px; text-align: left;
   font: inherit; color: #fff; background: linear-gradient(135deg, #783642, #4a1f2c);

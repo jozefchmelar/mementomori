@@ -27,11 +27,8 @@ though their controls and the site chrome are hidden. Remove `view=poster`, set
 `view=editor`, or press Escape to return to the editor. The view is URL-backed
 and also follows Back/Forward navigation.
 
-Use Copy link to share the canonical current settings. It uses the Clipboard
-API on secure pages and falls back to a browser copy command on insecure pages
-and `file://`; if neither works, an accessible status message tells the user to
-copy from the address bar. Shared links include the age and custom text; URLs
-may also be stored in browser history and web server or proxy access logs.
+URLs include the age and custom text; they may also be stored in browser
+history and web server or proxy access logs.
 
 Use the preview zoom controls to enlarge or reduce the poster on screen, or
 select Fit to return to the fitted view. Zoom, frame state, and every other
