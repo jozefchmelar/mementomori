@@ -93,26 +93,26 @@ main { flex: 1; min-width: 0; height: 100vh; overflow: auto; display: grid; plac
   display: flex; flex-direction: column; align-items: center;
   overflow: hidden;
 }
-#head { text-align: center; width: 100%; flex: none; }
+#head { text-align: center; width: 100%; flex: none; margin-top: auto; }
 #title {
-  margin: 0; font-weight: 500; text-transform: uppercase; white-space: nowrap;
-  letter-spacing: 0.42em; padding-left: 0.42em; line-height: 1.1;
+  margin: 0; font-weight: 400; text-transform: uppercase; white-space: nowrap;
+  letter-spacing: 0.3em; padding-left: 0.3em; line-height: 1.1;
 }
 #gridWrap { position: relative; flex: none; }
 #labels { display: flex; justify-content: space-between; font-family: var(--f-inter); color: #000; letter-spacing: .08em; text-transform: uppercase; }
 #grid { display: flex; flex-direction: column; }
 .row { display: flex; position: relative; }
-.c { flex: none; border-style: solid; border-color: #000; background: #fff; }
+.c { flex: none; aspect-ratio: 1 / 1; border-style: solid; border-color: #111; background: #fff; }
 .c.f { background-color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .c.f.hatch { background-color: #fff; background-image:
   repeating-linear-gradient(45deg, transparent 0 28%, #000 28% 40%, transparent 40% 60%),
   repeating-linear-gradient(-45deg, transparent 0 28%, #000 28% 40%, transparent 40% 60%); }
 .c.f.dot { background-color: #fff; background-image: radial-gradient(circle, #000 0 38%, transparent 42%); }
 .c.round { border-radius: 22%; }
-.age { position: absolute; top: 50%; transform: translateY(-50%); font-family: var(--f-inter); font-variant-numeric: tabular-nums; line-height: 1; color: #000; }
-#foot { text-align: center; margin-top: auto; flex: none; }
-#quote { margin: 0; font-style: italic; text-wrap: balance; }
-#author { margin: 0; font-family: var(--f-inter); letter-spacing: .22em; text-transform: uppercase; }
+.age { position: absolute; top: 50%; right: 100%; transform: translateY(-50%); margin-right: .8mm; font-family: var(--f-inter); font-variant-numeric: tabular-nums; line-height: 1; color: #666; }
+#foot { width: 88%; text-align: center; flex: none; margin-bottom: auto; }
+#quote { margin: 0; font-style: italic; line-height: 1.6; max-width: 58ch; text-wrap: balance; }
+#author { margin: 0; font-family: var(--f-inter); letter-spacing: .06em; color: #666; }
 
 @media print {
   html, body { height: auto; background: #fff; display: block; margin: 0; }

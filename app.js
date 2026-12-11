@@ -89,45 +89,61 @@
     // Text blocks
     title.textContent = $('titleText').value;
     title.style.fontFamily = FONTS[$('titleFont').value];
-    title.style.fontSize = (10.5 * k) + 'mm';
-    head.style.padding = (0.025 * H) + 'mm ' + (0.06 * W) + 'mm ' + (0.015 * H) + 'mm';
+    title.style.fontSize = (8.5 * k) + 'mm';
+    head.style.padding = (0.025 * H) + 'mm ' + (0.06 * W) + 'mm 0';
     quote.textContent = '\u201C' + $('quoteText').value.trim() + '\u201D';
     quote.style.fontFamily = FONTS[$('quoteFont').value];
     quote.style.fontSize = (num('quoteSize') * k) + 'mm';
-    quote.style.lineHeight = '1.45';
-    quote.style.maxWidth = (0.72 * W) + 'mm';
     quote.style.margin = '0 auto';
-    author.textContent = $('authorText').value;
+    author.textContent = $('authorText').value ? '\u2014 ' + $('authorText').value.trim().replace(/^[\u2014-]\s*/, '') : '';
     author.style.fontSize = (2.6 * k) + 'mm';
     author.style.marginTop = (3.5 * k) + 'mm';
-    foot.style.padding = (0.012 * H) + 'mm ' + (0.06 * W) + 'mm ' + (0.025 * H) + 'mm';
+    foot.style.padding = '0 ' + (0.06 * W) + 'mm ' + (0.02 * H) + 'mm';
 
     labels.style.display = showLabels ? 'flex' : 'none';
     var labelH = showLabels ? 4.5 * k : 0;
     labels.style.fontSize = (2.2 * k) + 'mm';
     labels.style.height = labelH + 'mm';
 
-    // Fit the grid between header and footer
+    // Fit the grid to the target page width while preserving room for section spacing.
     var headH = head.offsetHeight / MM, footH = foot.offsetHeight / MM;
-    var availH = H - headH - footH - labelH;
-    // Reserve room for the markers as well as a small page margin.
     var markerGap = 0.8 * k;
-    var markerReserve = marks ? markerGap + 3 * ageFont : 0;
-    var availW = 0.92 * W - markerReserve - 0.5;
     var decades = Math.floor((years - 1) / 10);
     // Boxes can outgrow 100% by eating into the spacing; keep a hairline gap.
     var sizeRatio = Math.min(boxScale, 1 + spread - 0.06);
-    var unitsW = sizeRatio + 51 * (1 + spread) + Math.max(0, midMul - spread);
-    var unitsH = sizeRatio + (years - 1) * (1 + spread) + decades * decMul;
-    var sFull = Math.max(0, Math.min(availW / unitsW, availH / unitsH));
-    var s = sFull * sizeRatio;
-    var slack = sFull - s; // keeps the cell pitch constant when boxes shrink
-    var gap = sFull * spread + slack;
-    var o = { gap: gap, mid: Math.max(0, sFull * midMul + slack),
-              decade: gap + sFull * decMul, marks: marks };
+    var sectionGapUnits = 4;
+    var availH = H - headH - footH - labelH;
+    var targetW = 0.56 * W;
+    function dimensions(scale) {
+      var cell = Math.max(1, Math.round(scale * sizeRatio * MM)) / MM;
+      var gap = Math.max(0, scale * (1 + spread) - cell);
+      var mid = Math.max(gap, scale * (midMul + 1 - sizeRatio));
+      return {
+        cell: cell,
+        gap: gap,
+        mid: mid,
+        width: 52 * cell + 50 * gap + mid,
+        height: years * cell + (years - 1) * gap + decades * decMul * scale
+      };
+    }
 
+    var low = 0, high = Math.max(W, H);
+    for (var fit = 0; fit < 32; fit++) {
+      var candidateScale = (low + high) / 2;
+      var candidate = dimensions(candidateScale);
+      if (candidate.width <= targetW &&
+          candidate.height + 2 * sectionGapUnits * candidateScale <= availH) low = candidateScale;
+      else high = candidateScale;
+    }
+    var sFull = low, dim = dimensions(sFull), s = dim.cell;
+    var o = { gap: dim.gap, mid: dim.mid,
+              decade: dim.gap + sFull * decMul, marks: marks };
+
+    head.style.paddingBottom = (sectionGapUnits * sFull) + 'mm';
+    foot.style.marginTop = (sectionGapUnits * sFull) + 'mm';
+    wrap.style.width = dim.width + 'mm';
+    wrap.style.left = '0';
     buildGrid(years, Math.min(age * 52, years * 52), o);
-    wrap.style.left = (-markerReserve / 2) + 'mm';
     var bw = Math.min(stroke, s / 3);
     var css = grid.getElementsByClassName('c');
     for (var i = 0; i < css.length; i++) {
@@ -138,8 +154,8 @@
     var ages = grid.querySelectorAll('.age');
     ages.forEach(function (a) {
       a.style.fontSize = ageFont + 'mm';
-      a.style.left = '100%';
-      a.style.marginLeft = markerGap + 'mm';
+      a.style.right = '100%';
+      a.style.marginRight = markerGap + 'mm';
     });
 
     // Preview scaling
