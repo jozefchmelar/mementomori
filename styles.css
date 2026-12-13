@@ -199,7 +199,7 @@ main { width: 100%; height: 100%; overflow: auto; display: grid; place-items: ce
   repeating-linear-gradient(-45deg, transparent 0 28%, #000 28% 40%, transparent 40% 60%); }
 .c.f.dot { background-color: #fff; background-image: radial-gradient(circle, #000 0 38%, transparent 42%); }
 .c.round { border-radius: 22%; }
-.age { position: absolute; top: 100%; left: 100%; transform: translateY(-100%); margin-left: .8mm; font-family: var(--f-inter); font-variant-numeric: tabular-nums; line-height: 1; color: #666; }
+.age { position: absolute; top: 50%; left: 100%; transform: translateY(-50%); margin-left: .8mm; font-family: var(--f-inter); font-variant-numeric: tabular-nums; line-height: 1; color: #666; }
 .grid-vector { position: absolute; left: 0; overflow: visible; pointer-events: none; }
 #grid .c { visibility: hidden; }
 .grid-preview { position: absolute; inset: 0; pointer-events: none; }
@@ -307,7 +307,7 @@ main { width: 100%; height: 100%; overflow: auto; display: grid; place-items: ce
     border-width: max(1px, calc(var(--presentation-cell) * .09));
   }
   body.presentation-view .presentation-age {
-    position: absolute; left: 100%; bottom: 0; margin-left: 7px;
+    position: absolute; left: 100%; top: 50%; bottom: auto; transform: translateY(-50%); margin-left: 7px;
     color: #77716a; font: 500 9px/1 var(--ui);
   }
   body.presentation-view #foot { margin-top: 0; }
