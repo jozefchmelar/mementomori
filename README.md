@@ -1,6 +1,6 @@
 # mementomori
 
-## https://www.jozefchemelar.com/mementomori
+## https://jozefchmelar.com/mementomori/
 
 
 Simple web app to visualize Memento Mori
