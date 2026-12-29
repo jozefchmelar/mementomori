@@ -1,4 +1,8 @@
 # mementomori
+
+## jozefchemelar.com/mementomori
+
+
 Simple web app to visualize Memento Mori
 
 Run the UI regression tests with `npm ci` followed by `npm test`. The current
